@@ -1,0 +1,22 @@
+## Review
+
+**Verdict:** READY
+**Reviewer:** aidlc-product-lead-agent
+**Date:** 2026-12-14T06:12:44Z
+**Iteration:** 1
+**Verdict Dictated:** no
+
+### Findings
+
+| ID | Severity | Location | Finding | Required action | Status |
+|---|---|---|---|---|---|
+| R-01 | Major | aidlc/spaces/default/intents/261213-resultloop-worklist/ideation/rough-mockups/wireframes.md > Screen 3 — Patient ledger (Note column) and Screen 1 row buttons | The ledger shows a "Note" column ("No reply") but no screen lets the coordinator type a note. Marking is one tap with three buttons, so "no reply" has no source. user-flow.md only guesses that a repeat "Contacted" mark carries it. The ranking's "repeated unanswered contacts" signal depends on this. | Decide before approving whether marking can carry a note or an outcome such as "no reply". Then either show that input on the row or detail, or remove the Note column and keep the open question visible for Requirements Analysis. | New |
+| R-02 | Major | aidlc/spaces/default/intents/261213-resultloop-worklist/ideation/rough-mockups/wireframes.md > Screen 4 — Load results ("Add on top") and Done tab | The "add on top" load is not covered when the new file repeats results that were already marked, or are already open. A marked item could reappear in Open, duplicate, or stay in Done. Undo on a mark that has fed the ledger and ranking is also unspecified. Both can silently make the coordinator redo work or hide an item. | State the intended behaviour for re-loaded or duplicate results, and for Undo's effect on the ledger entry and rank. Show it in the load summary, for example "N already marked, skipped". Alternatively list it as an explicit open question for Requirements Analysis. | New |
+| R-03 | Minor | aidlc/spaces/default/intents/261213-resultloop-worklist/ideation/rough-mockups/wireframes.md > Phone and Tablet | Phone, tablet and laptop are all must-have (Q9). Only the phone worklist is drawn. Item detail, ledger and Load results are not shown at the smaller sizes. The phone buttons read "[No Action] [Booked] [Cont.]", which contradicts the Look section's "every button has a text label". Three adjacent one-tap, no-confirmation buttons on a phone invite mis-taps. | Add one line or sketch for how the other three screens adapt. Use the full button labels, or note that they wrap. Confirm that Undo is enough protection against mis-taps on a phone. | New |
+| R-04 | Minor | aidlc/spaces/default/intents/261213-resultloop-worklist/ideation/rough-mockups/wireframes.md > Screen 1 and Screen 2 (marking buttons) | The difference between Booked and Contacted is defined only in user-flow.md. The buttons carry no hint. A misapplied Booked or Contacted mark corrupts the ledger and the ranking. | Add a short hint under the buttons or in the item detail. Examples are "Booked: patient told to rebook" and "Contacted: advice passed on, no retest". | New |
+| R-05 | Minor | aidlc/spaces/default/intents/261213-resultloop-worklist/ideation/rough-mockups/wireframes.md > Screen 1b — Done tab and Screen 3 | Done rows do not link to the item detail or the patient ledger. The ledger is reachable only from an open item's detail. After marking, the coordinator cannot reach a patient's history. The Done-tab sample also shows P-1042 CT scan as Booked while the Open example shows it at rank 1. The ledger lists no Booked entry. | Say whether Done rows open the detail or ledger. Align the sample data across the screens. | New |
+| R-06 | Minor | aidlc/spaces/default/intents/261213-resultloop-worklist/ideation/rough-mockups/wireframes.md > Look | Q8 chose no accessibility requirement. The artifact still adds an informal "not colour alone" rule and a per-screen accessibility note. That is harmless and matches the stage definition. It is not a requirement, and the "Marked — Undo" message has no stated keyboard or screen-reader behaviour. | Keep it as optional guidance. Do not carry it forward as a requirement unless the person adds one. | New |
+
+### Summary
+
+The four screens, states, flow and the settled Q1-Q9 answers trace cleanly to the intent and scope. There are no contradictions with the approved scope, and there is no gold-plating. The two things to weigh before approving are where ledger "no reply" notes come from, and what "add on top" and Undo do to already-marked items. Both are corner cases that will otherwise surface in Requirements Analysis. Neither blocks engineering.
