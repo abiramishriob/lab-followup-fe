@@ -1,0 +1,306 @@
+{
+  "format": 1,
+  "version": 1,
+  "work": {
+    "id": "01a270ad-b77b-7db5-a330-8d437c37c384",
+    "label": "resultloop-worklist",
+    "space": "default"
+  },
+  "plan_repo": {
+    "name": "lab-followup-fe",
+    "address": "https://github.com/abiramishriob/lab-followup-fe.git"
+  },
+  "repos": [
+    {
+      "name": "lab-followup-fe",
+      "address": "https://github.com/abiramishriob/lab-followup-fe.git",
+      "branch": "main"
+    }
+  ],
+  "units": [
+    {
+      "name": "u1-walking-skeleton",
+      "waits_on": [],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u2-import-service",
+      "waits_on": [
+        "u1-walking-skeleton"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u3-worklist-rules",
+      "waits_on": [
+        "u1-walking-skeleton"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u4-marking-ledger-service",
+      "waits_on": [
+        "u3-worklist-rules"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u5-load-screen",
+      "waits_on": [
+        "u2-import-service"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u6-worklist-screens",
+      "waits_on": [
+        "u3-worklist-rules"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u7-marking-ledger-screens",
+      "waits_on": [
+        "u4-marking-ledger-service",
+        "u6-worklist-screens"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u8-demo-data-acceptance",
+      "waits_on": [
+        "u5-load-screen",
+        "u6-worklist-screens",
+        "u7-marking-ledger-screens"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    },
+    {
+      "name": "u9-aws-deployment",
+      "waits_on": [
+        "u1-walking-skeleton"
+      ],
+      "repos": [],
+      "record": "lab-followup-fe",
+      "word": {}
+    }
+  ],
+  "skeleton": "u1-walking-skeleton",
+  "settings": {
+    "Scope": "mvp",
+    "Depth": "Standard",
+    "Test Strategy": "Standard",
+    "Guard Policy": "off",
+    "Sensors": "on",
+    "Learnings": "on",
+    "Summary Confirmation": "on",
+    "Plan Approval": "on",
+    "Collaborators": "off",
+    "Project Type": "Greenfield",
+    "Unit Gate Rhythm": "per-stage"
+  },
+  "stages": {
+    "workspace-scaffold": "completed",
+    "workspace-detection": "completed",
+    "state-init": "completed",
+    "intent-capture": "completed",
+    "market-research": "pending",
+    "feasibility": "completed",
+    "scope-definition": "completed",
+    "team-formation": "pending",
+    "rough-mockups": "completed",
+    "approval-handoff": "pending",
+    "reverse-engineering": "pending",
+    "practices-discovery": "completed",
+    "requirements-analysis": "completed",
+    "user-stories": "completed",
+    "refined-mockups": "completed",
+    "domain-design": "pending",
+    "units-generation": "completed",
+    "contract-design": "pending",
+    "delivery-planning": "completed",
+    "functional-design": "in-progress",
+    "nfr-requirements": "in-progress",
+    "nfr-design": "in-progress",
+    "infrastructure-design": "in-progress",
+    "code-generation": "in-progress",
+    "build-and-test": "pending",
+    "ci-pipeline": "pending",
+    "deployment-pipeline": "pending",
+    "environment-provisioning": "pending",
+    "deployment-execution": "pending",
+    "observability-setup": "pending",
+    "incident-response": "pending",
+    "performance-validation": "pending",
+    "feedback-optimization": "pending"
+  },
+  "unit_stages": [
+    "functional-design",
+    "nfr-requirements",
+    "nfr-design",
+    "infrastructure-design",
+    "code-generation"
+  ],
+  "inputs": [
+    {
+      "path": "ideation/feasibility/constraint-register.md",
+      "fingerprint": "sha256:2de2b2010cb9a359bec73013905750967189279ecd074e29e9f0bd313dcf449f",
+      "approved": "2026-12-14T05:14:38Z"
+    },
+    {
+      "path": "ideation/feasibility/feasibility-assessment.md",
+      "fingerprint": "sha256:0cdcc420930424b158b17a6930c98b0a9fe0d9cd0b24a4f9f2f926d79cbbafbb",
+      "approved": "2026-12-14T05:14:38Z"
+    },
+    {
+      "path": "ideation/feasibility/feasibility-questions.md",
+      "fingerprint": "sha256:9ec1a8572af31a5f8427cda3bfccc2f90f76f9716d854cb6fe17c00282b01f5d",
+      "approved": "2026-12-14T05:14:38Z"
+    },
+    {
+      "path": "ideation/feasibility/raid-log.md",
+      "fingerprint": "sha256:2b6f536897b34449209cc3b8096bec14751ba0432db8add4941b30000e96eef4",
+      "approved": "2026-12-14T05:14:38Z"
+    },
+    {
+      "path": "ideation/intent-capture/intent-capture-questions.md",
+      "fingerprint": "sha256:94ed979e946793103e2b0f3c0c8bbbb683df7f0e8e3ff5217a6352f196a46a47",
+      "approved": "2026-12-14T04:14:35Z"
+    },
+    {
+      "path": "ideation/intent-capture/intent-statement.md",
+      "fingerprint": "sha256:a9cd94fa784d7925499beb7a57234127505bdb7bf0e53b958a169e97ec7cf7a2",
+      "approved": "2026-12-14T04:14:35Z"
+    },
+    {
+      "path": "ideation/intent-capture/stakeholder-map.md",
+      "fingerprint": "sha256:510f93c8b31503d9ad1428380e89e1dcda0a31fff29f60221904c67c25744f10",
+      "approved": "2026-12-14T04:14:35Z"
+    },
+    {
+      "path": "ideation/rough-mockups/rough-mockups-questions.md",
+      "fingerprint": "sha256:d44a7865358f7d667266c5de109976c1b959a84e8e8e163c39a05c42f7be5c83",
+      "approved": "2026-12-14T06:14:07Z"
+    },
+    {
+      "path": "ideation/rough-mockups/user-flow.md",
+      "fingerprint": "sha256:a15d127dbaacef1db5a847f8713451c636af96c00f249cac6c98d6e60006d9a0",
+      "approved": "2026-12-14T06:14:07Z"
+    },
+    {
+      "path": "ideation/rough-mockups/wireframes.md",
+      "fingerprint": "sha256:facc1c8a1c27bc1f5cb1098fef4ea9b99768c449df953e22b208e2367c99e0a4",
+      "approved": "2026-12-14T06:14:07Z"
+    },
+    {
+      "path": "ideation/scope-definition/intent-backlog.md",
+      "fingerprint": "sha256:3ecf1f9f224150613b81ee11eadc85a333082a4d5260c2330aa02c47903742e6",
+      "approved": "2026-12-14T05:58:47Z"
+    },
+    {
+      "path": "ideation/scope-definition/scope-definition-questions.md",
+      "fingerprint": "sha256:5c3320bb29f95bacadb7e4ddaca158634c5d434679de83c4c2eb206c28b819bc",
+      "approved": "2026-12-14T05:58:47Z"
+    },
+    {
+      "path": "ideation/scope-definition/scope-document.md",
+      "fingerprint": "sha256:9aff32416eb15bae49de37e21c352b446e36e508f305de4de8248c4ce09aedd9",
+      "approved": "2026-12-14T05:58:47Z"
+    },
+    {
+      "path": "inception/refined-mockups/accessibility-checklist.md",
+      "fingerprint": "sha256:972e612a8191dffda2a3d74450054ed95305b342c3f50bb1faef8bb527fa6d96",
+      "approved": "2026-12-14T10:33:22Z"
+    },
+    {
+      "path": "inception/refined-mockups/design-system-mapping.md",
+      "fingerprint": "sha256:9d8965f405ff55e46e9a19ffbc5c0e635e15646663e35dc5adf1444c97c65cc6",
+      "approved": "2026-12-14T10:33:22Z"
+    },
+    {
+      "path": "inception/refined-mockups/interaction-spec.md",
+      "fingerprint": "sha256:713aa2df31d284d274883ce578a84690ebb5c977e610fcb983ac98db8e5212f0",
+      "approved": "2026-12-14T10:33:22Z"
+    },
+    {
+      "path": "inception/refined-mockups/mockups.md",
+      "fingerprint": "sha256:a05f248dbf429a707a96b0f55ed3591fa9fa5d5f499a71bb679ebc098abb4a3a",
+      "approved": "2026-12-14T10:33:22Z"
+    },
+    {
+      "path": "inception/refined-mockups/refined-mockups-questions.md",
+      "fingerprint": "sha256:d74479a17a20e1d11554fa3c89338635fbacb928e58823e118e6f71481f05763",
+      "approved": "2026-12-14T10:33:22Z"
+    },
+    {
+      "path": "inception/requirements-analysis/requirements-analysis-questions.md",
+      "fingerprint": "sha256:e28672b42d2b6227e4e0569d50dbab160d2634025a9523a0ebe7b2ba751a5dd1",
+      "approved": "2026-12-14T08:01:37Z"
+    },
+    {
+      "path": "inception/requirements-analysis/requirements.md",
+      "fingerprint": "sha256:e30abe05f1a134617bcff4fc1af4e57bff00dba46f9f327a37a0dc58410fea8f",
+      "approved": "2026-12-14T08:01:37Z"
+    },
+    {
+      "path": "inception/requirements-analysis/traceability.json",
+      "fingerprint": "sha256:b95ef47ddc4aa1efe7afc909b5ef65f210ad1ef3e07277843c347f4d97d70685",
+      "approved": "2026-12-14T08:01:37Z"
+    },
+    {
+      "path": "inception/units-generation/traceability.json",
+      "fingerprint": "sha256:aa7ad600f89553c643cb6872d99dd15281298948a44f5b1819a4fa412a62143a",
+      "approved": "2026-12-14T10:43:51Z"
+    },
+    {
+      "path": "inception/units-generation/unit-of-work-dependency.md",
+      "fingerprint": "sha256:6d3ba0c2384e2ebb0324983b88db1ec09e1579e4527030f85e0b1f82a6d71955",
+      "approved": "2026-12-14T10:43:51Z"
+    },
+    {
+      "path": "inception/units-generation/unit-of-work-story-map.md",
+      "fingerprint": "sha256:a46cf61af4c26a469cb93b7c07fe94cee8c5579b7bf74f7d55e844b0e608b2f2",
+      "approved": "2026-12-14T10:43:51Z"
+    },
+    {
+      "path": "inception/units-generation/unit-of-work.md",
+      "fingerprint": "sha256:0f5469513431fd473e8f84e1856b499eac61597ac17e3840d5ff1f74aea424fc",
+      "approved": "2026-12-14T10:43:51Z"
+    },
+    {
+      "path": "inception/user-stories/personas.md",
+      "fingerprint": "sha256:1b24ae393416f9a45aed23bbc9020b6cdd7ab9a03f4c8841e756066cdbeafaf9"
+    },
+    {
+      "path": "inception/user-stories/stories.md",
+      "fingerprint": "sha256:6bb9a976d9fe9a298b2c7bd72a9c71a96ef5b8522c032f49a4f5153698f74938"
+    },
+    {
+      "path": "inception/user-stories/traceability.json",
+      "fingerprint": "sha256:25ee93f1252bf0dad086200c63c122e524abc375f56245854837e7d7fac15a47"
+    },
+    {
+      "path": "inception/user-stories/user-stories-assessment.md",
+      "fingerprint": "sha256:5f32213d6960146dce9577f15020957a922a76374496a49ae5b7c53276e5627a"
+    }
+  ],
+  "changed_since_approval": [
+    "inception/user-stories/stories.md"
+  ]
+}
