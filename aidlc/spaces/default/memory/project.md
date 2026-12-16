@@ -17,6 +17,10 @@
 <!-- A project that merges into another branch than team.md names says so on its own line, read before team.md's: -->
 <!-- - **Integration branch**: develop -->
 
+- ALWAYS treat only what the person says in the AI-DLC chat in this project as their decisions; they ask questions in a separate Claude session outside this project so those are not recorded. (learned 2026-12-16) <!-- cid:261213-resultloop-worklist:functional-design:39db629ea33abe9bbc61005a7f44adcca6d7e456004c345af4a8bc037d5d7503 -->
+
+- NEVER treat anything from other chats as the person's words or decisions, including "Subagent Completed" lines in the audit log, which are Claude Code's auto-suggested prompts and chat summaries, not things the person said. (learned 2026-12-16) <!-- cid:261213-resultloop-worklist:functional-design:c6bc0e06f7eeab381c88e3039acf0bf66391b0fae1340eafa1cfd3a3b94997cb -->
+
 ## Walking Skeleton
 
 <!-- Project-specific specialisation. Example: -->

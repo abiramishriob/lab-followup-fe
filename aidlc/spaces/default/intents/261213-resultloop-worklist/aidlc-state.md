@@ -39,7 +39,7 @@
 - **In Progress**: functional-design
 
 ## Runtime State
-- **Revision Count**: 0
+- **Revision Count**: 3
 - **Construction Checkpoints**: enabled
 - **Construction Iteration**: unit-major
 - **Construction Execution**: serial
@@ -48,11 +48,30 @@
 
 - **Home Location**: https://github.com/abiramishriob/lab-followup-fe.git
 
-- **Parked**: 2026-12-14T10:59:36Z
 
-- **Parked At Stage**: functional-design
 
-- **Parked By**: person
+
+- **Skeleton Stance**: on
+
+
+
+
+- **Unit Gate Rhythm**: per-stage
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -93,10 +112,10 @@
 
 ### CONSTRUCTION PHASE
 - [-] functional-design — EXECUTE
-- [ ] nfr-requirements — EXECUTE
-- [ ] nfr-design — EXECUTE
-- [ ] infrastructure-design — EXECUTE
-- [ ] code-generation — EXECUTE
+- [-] nfr-requirements — EXECUTE
+- [-] nfr-design — EXECUTE
+- [-] infrastructure-design — EXECUTE
+- [-] code-generation — EXECUTE
 - [ ] build-and-test — EXECUTE
 - [ ] ci-pipeline — EXECUTE
 
@@ -109,12 +128,26 @@
 - [ ] performance-validation — SKIP
 - [ ] feedback-optimization — SKIP
 
+## Unit Progress
+<!-- Derived, engine-owned projection; routing ignores hand edits. -->
+| unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| u1-walking-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
+| u2-import-service | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u3-worklist-rules | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u9-aws-deployment | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
+| u4-marking-ledger-service | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u5-load-screen | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u6-worklist-screens | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u7-marking-ledger-screens | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u8-demo-data-acceptance | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
+
 ## Current Status
 - **Lifecycle Phase**: CONSTRUCTION
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-14T10:59:36Z
+- **Last Updated**: 2026-12-16T08:40:51Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning

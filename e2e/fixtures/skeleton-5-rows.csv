@@ -1,0 +1,6 @@
+patient_id,patient_name,test_type,value,unit,lab_range,lab,ordering_clinician,date_ordered,date_resulted,date_reviewed,followup_action,followup_note,urgency_note,contact_attempts,contact_outcome
+SYN-0001,Test Patient A,Haemoglobin,8.9,g/dL,12.0-17.0,Synthetic Lab,Dr Example,2026-12-01,2026-12-03,,,,,,
+SYN-0002,Test Patient B,Potassium,6.1,mmol/L,3.5-5.0,Synthetic Lab,Dr Example,2026-12-01,2026-12-02,,,,,,
+SYN-0003,Test Patient C,HbA1c,5.2,%,<5.7,Synthetic Lab,Dr Example,2026-12-01,2026-12-02,,,,,,
+SYN-0004,Test Patient D,Creatinine,0.9,mg/dL,0.6-1.2,Synthetic Lab,Dr Example,2026-12-01,2026-12-04,,,,,,
+SYN-0005,Test Patient E,Chest CT scan,No finding,finding,,Synthetic Lab,Dr Example,2026-12-01,2026-12-05,,,,,,
