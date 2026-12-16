@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "status": "claimed",
+  "unit": "u4-marking-ledger-service",
+  "intent_uuid": "01a270ad-b77b-7db5-a330-8d437c37c384",
+  "owner": "default",
+  "taken_by": "Seemamaglin",
+  "generation": 1,
+  "nonce": "a2a902f4-edcc-4393-a10a-0a77920ea407",
+  "base_oid": "292834ff473923f75d5537064136f24359dd2bbd",
+  "integration_ref": "refs/aidlc/home/7c37c384/aa51acf10825/plan",
+  "predecessor_oid": null,
+  "lead_builds": true
+}
