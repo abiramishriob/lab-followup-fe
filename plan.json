@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 1,
+  "version": 2,
   "work": {
     "id": "01a270ad-b77b-7db5-a330-8d437c37c384",
     "label": "resultloop-worklist",
@@ -23,7 +23,9 @@
       "waits_on": [],
       "repos": [],
       "record": "lab-followup-fe",
-      "word": {}
+      "word": {
+        "done": true
+      }
     },
     {
       "name": "u2-import-service",
