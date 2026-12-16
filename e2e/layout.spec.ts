@@ -1,0 +1,42 @@
+/** NFR1.1: no sideways scrolling on a phone, a tablet or a laptop. */
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from '@playwright/test';
+
+const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'skeleton-5-rows.csv');
+const API_BASE_URL = 'http://localhost:8000';
+const WIDTHS = [360, 768, 1280];
+
+test.beforeAll(async ({ request }) => {
+  // Load the synthetic file so the Worklist shows its table at every width.
+  const response = await request.post(`${API_BASE_URL}/results/load`, {
+    multipart: {
+      file: {
+        name: 'skeleton-5-rows.csv',
+        mimeType: 'text/csv',
+        buffer: readFileSync(FIXTURE),
+      },
+    },
+  });
+  expect(response.status()).toBe(200);
+});
+
+for (const width of WIDTHS) {
+  test(`no sideways scroll at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/load', '/worklist']) {
+      await page.goto(path);
+      if (path === '/worklist') {
+        await expect(page.getByTestId('worklist-row')).toHaveCount(2);
+      } else {
+        await expect(page.getByTestId('file-input')).toBeVisible();
+      }
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(scrollWidth, `${path} at ${width} px`).toBeLessThanOrEqual(clientWidth);
+    }
+  });
+}

@@ -187,6 +187,15 @@ aidlc/diagnostics/
 .claude/settings.local.json
 # END AI-DLC:gitignore
 
-# Local only: the AI-DLC tool setup is not shared (planning documents in aidlc/ are)
-.claude/
-.gitattributes
+# Personal, per-machine files. The shared AI-DLC setup (.claude/, aidlc/,
+# .gitattributes) IS committed so other engineers can run it; only these stay local.
+CLAUDE.local.md
+*.code-workspace
+
+# macOS
+.DS_Store
+
+# Playwright and the end-to-end check's back-end log
+test-results/
+playwright-report/
+e2e-logs/

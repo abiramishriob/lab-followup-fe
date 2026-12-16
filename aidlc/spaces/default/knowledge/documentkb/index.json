@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "id": "01a27d16-2def-7c1a-8cda-97212e77d6ed",
+      "source": {
+        "kind": "managed",
+        "path": "documents/Team-11-final-assignment.html"
+      },
+      "sha256": "210ea727184d141c25e89aa41c56f1d1217a693203b814ce8555a8a703137df5",
+      "bytes": 13689,
+      "indexed_at": "2026-12-16T04:22:15.267Z",
+      "extraction": {
+        "state": "extracted",
+        "extractor": {
+          "name": "builtin-html",
+          "version": "1"
+        },
+        "chars": 4376,
+        "truncated": false,
+        "source_revision": "210ea727184d141c25e89aa41c56f1d1217a693203b814ce8555a8a703137df5"
+      },
+      "summary": {
+        "state": "absent"
+      },
+      "content": "documentkb/01a27d16-2def-7c1a-8cda-97212e77d6ed/content.md",
+      "content_sha256": "2eea2fd67172280e5c4282215f5887cb5c35910afeaa5f127afad68061a4b9fd"
+    }
+  ]
+}
