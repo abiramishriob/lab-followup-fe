@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": 3,
+  "version": 4,
   "work": {
     "id": "01a270ad-b77b-7db5-a330-8d437c37c384",
     "label": "resultloop-worklist",
@@ -45,7 +45,9 @@
       ],
       "repos": [],
       "record": "lab-followup-fe",
-      "word": {}
+      "word": {
+        "done": true
+      }
     },
     {
       "name": "u4-marking-ledger-service",
