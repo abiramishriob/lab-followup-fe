@@ -1,0 +1,41 @@
+{
+  "stage": "functional-design",
+  "unit": "u2-import-service",
+  "upstream_ids": [
+    "AC2.2.1",
+    "AC2.2.2",
+    "AC2.2.3",
+    "AC2.2.4",
+    "AC2.3.1",
+    "AC2.3.2",
+    "AC2.3.3",
+    "AC2.3.4",
+    "AC2.3.5",
+    "AC2.4.1",
+    "AC2.4.2",
+    "AC2.4.3",
+    "AC2.4.4",
+    "AC2.4.5",
+    "AC2.4.6"
+  ],
+  "coverage": [
+    { "id": "AC2.2.1", "status": "OK", "target": "BR7.2" },
+    { "id": "AC2.2.2", "status": "OK", "target": "BR7.3, BR7.4" },
+    { "id": "AC2.2.3", "status": "OK", "target": "BR7.5" },
+    { "id": "AC2.2.4", "status": "OK", "target": "BR8.6" },
+    { "id": "AC2.3.1", "status": "OK", "target": "BR8.5, BR10.1, BR10.2" },
+    { "id": "AC2.3.2", "status": "OK", "target": "BR8.1, BR8.2, BR8.3" },
+    { "id": "AC2.3.3", "status": "OK", "target": "BR8.4" },
+    { "id": "AC2.3.4", "status": "OK", "target": "BR8.7" },
+    { "id": "AC2.3.5", "status": "Deferred", "target": "performance NFR (NFR2); verified at Build and Test, not a functional design rule" },
+    { "id": "AC2.4.1", "status": "OK", "target": "BR9.1" },
+    { "id": "AC2.4.2", "status": "OK", "target": "BR9.1" },
+    { "id": "AC2.4.3", "status": "OK", "target": "BR9.2" },
+    { "id": "AC2.4.4", "status": "OK", "target": "BR9.2" },
+    { "id": "AC2.4.5", "status": "OK", "target": "BR9.3" },
+    { "id": "AC2.4.6", "status": "OK", "target": "BR9.4" }
+  ],
+  "reverse": [
+    { "id": "BR7.1", "status": "N/A", "target": "requirement-level rule (FR2.2, FR2.3), not asserted by a specific acceptance criterion" }
+  ]
+}

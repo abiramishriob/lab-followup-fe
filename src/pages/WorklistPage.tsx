@@ -66,7 +66,6 @@ export function WorklistPage() {
               <th scope="col">Test type</th>
               <th scope="col">Value</th>
               <th scope="col">Band</th>
-              <th scope="col">Result date</th>
             </tr>
           </thead>
           <tbody>
@@ -77,7 +76,6 @@ export function WorklistPage() {
                 <td data-label="Test type">{item.test_type}</td>
                 <td data-label="Value">{item.unit ? `${item.value} ${item.unit}` : item.value}</td>
                 <td data-label="Band">{item.band}</td>
-                <td data-label="Result date">{item.date_resulted}</td>
               </tr>
             ))}
           </tbody>

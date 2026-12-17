@@ -1,0 +1,128 @@
+{
+  "stage": "nfr-design",
+  "unit": "u2-import-service",
+  "upstream_ids": [
+    "NFR2.7",
+    "NFR2.8",
+    "NFR2.9",
+    "NFR6.8",
+    "NFR6.9",
+    "NFR6.10",
+    "NFR9.8",
+    "NFR4.3",
+    "NFR4.1",
+    "NFR2.6",
+    "NFR2.10",
+    "NFR3.6",
+    "NFR3.5",
+    "NFR2.11",
+    "NFR2.2",
+    "NFR3.7",
+    "NFR3.8",
+    "NFR3.9",
+    "NFR3.1",
+    "NFR3.10"
+  ],
+  "coverage": [
+    {
+      "id": "NFR2.7",
+      "status": "OK",
+      "target": "performance-design.md, Budgets table"
+    },
+    {
+      "id": "NFR2.8",
+      "status": "OK",
+      "target": "performance-design.md, Budgets table"
+    },
+    {
+      "id": "NFR2.9",
+      "status": "OK",
+      "target": "performance-design.md, bulk match lookup"
+    },
+    {
+      "id": "NFR6.8",
+      "status": "OK",
+      "target": "security-design.md, Validating mode before any row is read"
+    },
+    {
+      "id": "NFR6.9",
+      "status": "OK",
+      "target": "security-design.md, Parameterised matching and merge"
+    },
+    {
+      "id": "NFR6.10",
+      "status": "OK",
+      "target": "security-design.md, Fixed reason text only"
+    },
+    {
+      "id": "NFR9.8",
+      "status": "OK",
+      "target": "security-design.md, Logging restraint"
+    },
+    {
+      "id": "NFR4.3",
+      "status": "N/A",
+      "target": "policy-level requirement (synthetic fixtures only); no new design beyond using the same synthetic fixtures U1's design already relies on"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "N/A",
+      "target": "U1's requirement, already designed in U1's nfr-design security-design.md ('Synthetic data and log privacy'); U2 references it but adds no new design"
+    },
+    {
+      "id": "NFR2.6",
+      "status": "N/A",
+      "target": "U1's requirement (worklist-read bound), already designed in U1's performance-design.md and scalability-design.md; U2's scalability-design.md cites it as the assumed ceiling but does not redesign it"
+    },
+    {
+      "id": "NFR2.10",
+      "status": "OK",
+      "target": "scalability-design.md, Add on top's growth"
+    },
+    {
+      "id": "NFR3.6",
+      "status": "OK",
+      "target": "scalability-design.md, One load at a time, now with updates"
+    },
+    {
+      "id": "NFR3.5",
+      "status": "N/A",
+      "target": "U1's requirement (one load at a time), already designed in U1's reliability-design.md and scalability-design.md; U2 extends what runs inside that same lock but does not redesign the lock itself"
+    },
+    {
+      "id": "NFR2.11",
+      "status": "OK",
+      "target": "scalability-design.md, Add on top's growth table"
+    },
+    {
+      "id": "NFR2.2",
+      "status": "N/A",
+      "target": "U1's requirement (worklist-read speed), already designed in U1's performance-design.md (ordering index); U2 does not touch the worklist reader"
+    },
+    {
+      "id": "NFR3.7",
+      "status": "OK",
+      "target": "reliability-design.md, The extended load transaction"
+    },
+    {
+      "id": "NFR3.8",
+      "status": "OK",
+      "target": "reliability-design.md, The extended load transaction"
+    },
+    {
+      "id": "NFR3.9",
+      "status": "OK",
+      "target": "reliability-design.md, Add on top's durability"
+    },
+    {
+      "id": "NFR3.1",
+      "status": "N/A",
+      "target": "U1's requirement (results durability), already designed in U1's reliability-design.md (synchronous=FULL, commit discipline); U2's reliability-design.md confirms it extends unchanged to add_on_top writes but does not redesign it"
+    },
+    {
+      "id": "NFR3.10",
+      "status": "OK",
+      "target": "reliability-design.md, Concurrency and failure tests"
+    }
+  ]
+}

@@ -17,9 +17,9 @@
 ## Scope Configuration
 - **Stages to Execute**: 0.1 (workspace-scaffold), 0.2 (workspace-detection), 0.3 (state-init), 1.1 (intent-capture), 1.3 (feasibility), 1.4 (scope-definition), 1.6 (rough-mockups), 2.2 (practices-discovery), 2.3 (requirements-analysis), 2.4 (user-stories), 2.5 (refined-mockups), 2.7 (units-generation), 2.9 (delivery-planning), 3.1 (functional-design), 3.2 (nfr-requirements), 3.3 (nfr-design), 3.4 (infrastructure-design), 3.5 (code-generation), 3.6 (build-and-test), 3.7 (ci-pipeline)
 - **Stages to Skip**: 1.2 (market-research), 1.5 (team-formation), 1.7 (approval-handoff), 4.1 (deployment-pipeline), 4.2 (environment-provisioning), 4.3 (deployment-execution), 4.4 (observability-setup), 4.5 (incident-response), 4.6 (performance-validation), 4.7 (feedback-optimization), 2.1 (reverse-engineering — greenfield), 2.6 (domain-design), 2.8 (contract-design)
-- **Depth**: Standard
+- **Depth**: Minimal
 - **Test Strategy**: Standard
-- **Review Override**: 
+- **Review Override**: advisory
 - **Guard Policy**: off (from scope mvp)
 - **Sensors**: on (from scope mvp)
 - **Learnings**: on (from scope mvp)
@@ -72,6 +72,48 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+- **Active Unit**: u4-marking-ledger-service
+
+- **Unit Stage**: nfr-requirements
+
+- **Unit State**: in-progress
 
 ## Phase Progress
 <!-- Status values: Pending, Active, Verified, Skipped -->
@@ -133,10 +175,10 @@
 | unit | owner | functional-design | nfr-requirements | nfr-design | infrastructure-design | code-generation | gate |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | u1-walking-skeleton | - | [x] | [x] | [x] | [x] | [x] | [x] |
-| u2-import-service | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| u3-worklist-rules | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u2-import-service | - | [x] | [x] | [x] | [x] | [x] | [x] |
+| u3-worklist-rules | - | [x] | [x] | [x] | [x] | [x] | [x] |
 | u9-aws-deployment | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
-| u4-marking-ledger-service | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| u4-marking-ledger-service | - | [x] | [ ] | [ ] | [ ] | [ ] | [-] |
 | u5-load-screen | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u6-worklist-screens | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
 | u7-marking-ledger-screens | - | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
@@ -147,7 +189,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: nfr-requirements
 - **Status**: Running
-- **Last Updated**: 2026-12-16T08:40:51Z
+- **Last Updated**: 2026-12-17T11:56:56Z
 
 ## Session Resume Point
 - **Last Completed Stage**: delivery-planning

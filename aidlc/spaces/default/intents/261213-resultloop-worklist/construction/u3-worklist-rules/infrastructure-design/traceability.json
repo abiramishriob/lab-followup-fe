@@ -1,0 +1,56 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u3-worklist-rules",
+  "upstream_ids": [
+    "NFR6.11",
+    "NFR6.13",
+    "NFR5.2",
+    "NFR9.9",
+    "NFR4.4",
+    "NFR6.12",
+    "NFR7.1",
+    "NFR7.3"
+  ],
+  "coverage": [
+    {
+      "id": "NFR6.11",
+      "status": "N/A",
+      "target": "N/A — parameterised-query enforcement is code (security-design.md), not an infrastructure resource; no new service/config needed."
+    },
+    {
+      "id": "NFR6.13",
+      "status": "N/A",
+      "target": "N/A — the safe 404 body is code behaviour, not an infrastructure resource."
+    },
+    {
+      "id": "NFR5.2",
+      "status": "N/A",
+      "target": "N/A — fixed-vocabulary enforcement is code behaviour, not an infrastructure resource."
+    },
+    {
+      "id": "NFR9.9",
+      "status": "N/A",
+      "target": "N/A — logging restraint reuses U1/U2's existing allow-list logger; no new log destination, aggregator, or infrastructure config."
+    },
+    {
+      "id": "NFR4.4",
+      "status": "N/A",
+      "target": "N/A — synthetic-data-only is a fixtures/test-data discipline, not an infrastructure resource."
+    },
+    {
+      "id": "NFR6.12",
+      "status": "N/A",
+      "target": "N/A — plain-text rendering is code behaviour (build_worklist_item), not an infrastructure resource."
+    },
+    {
+      "id": "NFR7.1",
+      "status": "OK",
+      "target": "cicd-pipeline.md — \"Tests with coverage\" step, unchanged 80% gate now also covering U3's new test cases"
+    },
+    {
+      "id": "NFR7.3",
+      "status": "N/A",
+      "target": "N/A — the end-to-end verification command (npm run verify) is U1's walking-skeleton concern; U3 adds no new end-to-end scenario to it, only unit/integration test cases within the existing back-end test suite."
+    }
+  ]
+}

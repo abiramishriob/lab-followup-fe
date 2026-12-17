@@ -94,8 +94,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Clear all results (built in U2)
-         * @description Removes all results, marks and ledgers. Answers 501 until U2 builds it.
+         * Clear all results (reserved; not built)
+         * @description Reserved for a future unit that needs clearing as its own call. U2 builds Clear existing as `mode=clear_existing` on `POST /results/load` instead (BR7.1, BR7.2), so this endpoint still answers 501 and changes nothing.
          */
         post: operations["clear_results_results_clear_post"];
         delete?: never;
@@ -115,9 +115,29 @@ export interface paths {
         put?: never;
         /**
          * Load results
-         * @description Loads a CSV results file with a `patient_id` header and replaces every stored Result (BR1.1, BR1.2). Rows with a blank `patient_id` are skipped and counted (BR1.3). Files over 5 MB or 5,000 data rows are refused (BR1.6). A failed load changes nothing (BR4.2). U2 adds the `mode` parameter and more report fields.
+         * @description Loads a CSV results file with a `patient_id` header and a `mode` (`clear_existing` or `add_on_top`, BR7.1). `clear_existing` replaces every stored Result (BR7.2); `add_on_top` matches each row to a stored Result by patient_id, test_type, date_ordered and lab and merges non-blank fields onto it (BR7.3, BR7.4). A row with a blank `patient_id` is rejected and the load continues (BR8.5). Files over 5 MB or 5,000 data rows are refused (BR8.4). A failed load changes nothing (BR8.6).
          */
         post: operations["load_results_results_load_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/results/{result_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Item detail
+         * @description One Result by id, in the same WorklistItem shape as a worklist row (BR17.3), open or not (Q1). 404 when the id does not name a stored Result.
+         */
+        get: operations["result_detail_results__result_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -133,7 +153,7 @@ export interface paths {
         };
         /**
          * Worklist
-         * @description Stored Results the team catalogue labels Abnormal (BR3.1), ordered by result date, patient ID, test type and row number (BR3.2), plus `results_stored` so an empty list can say why (BR3.4). U2-U4 add item fields and a `clinician` filter.
+         * @description Every open Result (BR12.1-BR12.6), banded (BR11.1), scored and reasoned (BR14, BR16), in BR15.1 order, plus `results_stored` so an empty list can say why (BR17.2). An optional `clinician` query parameter narrows the list to one ordering_clinician, keeping the ranked order (BR17.1); omitted or `All` returns every clinician's items.
          */
         get: operations["worklist_worklist_get"];
         put?: never;
@@ -208,14 +228,34 @@ export interface components {
         };
         /**
          * LoadReport
-         * @description BR1.5: rows_read = rows_stored + rows_skipped.
+         * @description BR10.2: rows_read = results_added + results_updated + len(rows_rejected).
          */
         LoadReport: {
+            /**
+             * Results Added
+             * @description Rows stored as a new Result, no match found (U2).
+             */
+            results_added: number;
+            /**
+             * Results Updated
+             * @description Rows matched to a stored Result and merged into it (U2).
+             */
+            results_updated: number;
+            /**
+             * Rows Flagged
+             * @description Stored rows (added or updated) with a non-empty missing_information (U2).
+             */
+            rows_flagged: number;
             /**
              * Rows Read
              * @description Data rows in the file, header excluded.
              */
             rows_read: number;
+            /**
+             * Rows Rejected
+             * @description Rows not stored at all, with their reason (U2).
+             */
+            rows_rejected?: components["schemas"]["RejectedRow"][];
             /**
              * Rows Skipped
              * @description Rows skipped because patient_id was blank.
@@ -223,7 +263,7 @@ export interface components {
             rows_skipped: number;
             /**
              * Rows Stored
-             * @description Rows kept and stored.
+             * @description Rows kept and stored (results_added + results_updated).
              */
             rows_stored: number;
         };
@@ -254,6 +294,36 @@ export interface components {
             /** Result Id */
             result_id: string;
         };
+        /**
+         * RejectedRow
+         * @description One data row that could not be stored at all (BR8.5; U2).
+         */
+        RejectedRow: {
+            /**
+             * Reason
+             * @description U2's only rejection reason: "No patient ID".
+             */
+            reason: string;
+            /**
+             * Row Number
+             * @description The row's line in the file, header counted as row 1.
+             */
+            row_number: number;
+        };
+        /**
+         * ScorePartSchema
+         * @description One line of a priority score's breakdown (entities.md ScorePart; FR8.3,
+         *     "Why this rank"). A part with 0 points is never included (BR14.1).
+         */
+        ScorePartSchema: {
+            /**
+             * Part
+             * @enum {string}
+             */
+            part: "Test weight" | "Band" | "Retest ordered" | "Days overdue" | "Missing information" | "Unanswered contacts";
+            /** Points */
+            points: number;
+        };
         /** UndoResponse */
         UndoResponse: {
             /**
@@ -264,27 +334,72 @@ export interface components {
         };
         /**
          * WorklistItem
-         * @description One stored Result the team catalogue labels Abnormal (BR3.1, BR3.3).
+         * @description One open Result (U1's Abnormal-only shape, grown by U3 to every open
+         *     item: BR12, fully scored (BR14), reasoned and ordered (BR15, BR16)). The
+         *     same shape serves both the worklist list and item detail (BR17.3, Q1);
+         *     recomputed fresh on every read, never persisted (logical-components.md).
          */
         WorklistItem: {
             /**
              * Band
-             * @constant
+             * @description Omitted/null for an Unbanded item that is open only because it is flagged for missing information (BR12.4, entities.md).
              */
-            band: "Abnormal";
+            band?: ("Normal" | "Borderline" | "Abnormal") | null;
             /**
-             * Date Resulted
+             * Date Ordered
              * @description Year-month-day, exactly as read from the file.
              */
-            date_resulted: string;
+            date_ordered?: string | null;
+            /**
+             * Days Overdue
+             * @description Present only when overdue by either clock (BR13.1-BR13.3).
+             */
+            days_overdue?: number | null;
+            /**
+             * Lab
+             * @description The lab's own name.
+             */
+            lab?: string | null;
+            /**
+             * Lab Range
+             * @description The lab's own printed range, for information only; never bands (BR11.2).
+             */
+            lab_range?: string | null;
+            /**
+             * Next Step
+             * @description The FR9 step of the first matching condition, or the unanswered-calls override (BR16.2).
+             */
+            next_step: string;
+            /** Ordering Clinician */
+            ordering_clinician?: string | null;
             /** Patient Id */
             patient_id: string;
             /** Patient Name */
             patient_name: string | null;
+            /**
+             * Reason
+             * @description FR9 phrases joined by '; ', in FR9's table order (BR16.1).
+             */
+            reason: string;
             /** Result Id */
             result_id: string;
+            /**
+             * Score
+             * @description Sum of score_parts' points (BR14.1); 0 for a Normal, complete, on-time item (BR14.8).
+             */
+            score: number;
+            /**
+             * Score Parts
+             * @description Only the parts with points > 0 (BR14.1).
+             */
+            score_parts?: components["schemas"]["ScorePartSchema"][];
             /** Test Type */
             test_type: string;
+            /**
+             * Unanswered Contacts
+             * @description The patient's unanswered-contact count (BR14.7); omitted/null while 0 (always 0 until U4 ships).
+             */
+            unanswered_contacts?: number | null;
             /** Unit */
             unit: string | null;
             /**
@@ -297,12 +412,12 @@ export interface components {
         WorklistResponse: {
             /**
              * Items
-             * @description In BR3.2 order.
+             * @description In BR15.1 order.
              */
             items: components["schemas"]["WorklistItem"][];
             /**
              * Results Stored
-             * @description How many Results are stored, so an empty list can say why (BR3.4).
+             * @description How many Results are stored, so an empty list can say why (BR17.2).
              */
             results_stored: number;
         };
@@ -519,6 +634,11 @@ export interface operations {
                      * @description The CSV results file (synthetic data only).
                      */
                     file: string;
+                    /**
+                     * @description clear_existing removes all stored Results, Marks and LedgerEntries before the file's rows are stored (BR7.2); add_on_top keeps everything stored and matches duplicates (BR7.3).
+                     * @enum {string}
+                     */
+                    mode: "clear_existing" | "add_on_top";
                 };
             };
         };
@@ -561,9 +681,51 @@ export interface operations {
             };
         };
     };
-    worklist_worklist_get: {
+    result_detail_results__result_id__get: {
         parameters: {
             query?: never;
+            header?: never;
+            path: {
+                result_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorklistItem"];
+                };
+            };
+            /** @description No stored Result has that id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unexpected failure; nothing stored changed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    worklist_worklist_get: {
+        parameters: {
+            query?: {
+                clinician?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
