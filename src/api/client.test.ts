@@ -21,6 +21,7 @@ describe('API client', () => {
     expect(url).toMatch(/\/results\/load$/);
     expect(init.method).toBe('POST');
     expect((init.body as FormData).get('file')).toBeInstanceOf(File);
+    expect((init.body as FormData).get('mode')).toBe('clear_existing');
   });
 
   it('reads the worklist with snake_case fields unchanged', async () => {

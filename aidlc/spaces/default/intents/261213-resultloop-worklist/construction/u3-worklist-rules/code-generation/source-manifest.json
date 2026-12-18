@@ -1,0 +1,61 @@
+{
+  "stage": "code-generation",
+  "unit": "u3-worklist-rules",
+  "version": 1,
+  "writes": [
+    {
+      "path": "lab-followup-be@checkout/src/resultloop/service/banding.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/src/resultloop/service/worklist_rules.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/src/resultloop/service/worklist.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/src/resultloop/storage/tables.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/src/resultloop/storage/repository.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/src/resultloop/api/routes.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/src/resultloop/api/schemas.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/openapi.json"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_banding.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_repository.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_worklist_rules.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_api_worklist.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_api_item_detail.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_contract.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_loader.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_api_errors.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_api_load.py"
+    },
+    {
+      "path": "lab-followup-be@checkout/tests/test_performance.py"
+    }
+  ]
+}

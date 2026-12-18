@@ -12,6 +12,7 @@ test.beforeAll(async ({ request }) => {
   // Load the synthetic file so the Worklist shows its table at every width.
   const response = await request.post(`${API_BASE_URL}/results/load`, {
     multipart: {
+      mode: 'clear_existing',
       file: {
         name: 'skeleton-5-rows.csv',
         mimeType: 'text/csv',
@@ -28,7 +29,7 @@ for (const width of WIDTHS) {
     for (const path of ['/load', '/worklist']) {
       await page.goto(path);
       if (path === '/worklist') {
-        await expect(page.getByTestId('worklist-row')).toHaveCount(2);
+        await expect(page.getByTestId('worklist-row')).toHaveCount(5);
       } else {
         await expect(page.getByTestId('file-input')).toBeVisible();
       }

@@ -1,0 +1,50 @@
+{
+  "stage": "nfr-design",
+  "unit": "u3-worklist-rules",
+  "upstream_ids": [
+    "NFR6.11",
+    "NFR6.12",
+    "NFR6.13",
+    "NFR5.2",
+    "NFR9.9",
+    "NFR4.4",
+    "NFR4.1"
+  ],
+  "coverage": [
+    {
+      "id": "NFR6.11",
+      "status": "OK",
+      "target": "security-design.md — Parameterised clinician filter"
+    },
+    {
+      "id": "NFR6.12",
+      "status": "OK",
+      "target": "security-design.md — Plain-text rendering, enforced once in build_worklist_item (Q1)"
+    },
+    {
+      "id": "NFR6.13",
+      "status": "OK",
+      "target": "security-design.md — Safe 404 body (404 path never calls build_worklist_item)"
+    },
+    {
+      "id": "NFR5.2",
+      "status": "OK",
+      "target": "security-design.md — Fixed, non-clinical vocabulary (score_item returns only fixed-set members)"
+    },
+    {
+      "id": "NFR9.9",
+      "status": "OK",
+      "target": "security-design.md — Logging restraint (unchanged allow-list logger)"
+    },
+    {
+      "id": "NFR4.4",
+      "status": "OK",
+      "target": "security-design.md — Synthetic data only (unanswered_contacts stub exercised only against synthetic fixtures)"
+    },
+    {
+      "id": "NFR4.1",
+      "status": "N/A",
+      "target": "N/A — NFR4.1 is U1's general synthetic-fixtures rule, already covered design-wise in U1's own nfr-design; U3 introduces no new fixture or data path for it to re-cover."
+    }
+  ]
+}

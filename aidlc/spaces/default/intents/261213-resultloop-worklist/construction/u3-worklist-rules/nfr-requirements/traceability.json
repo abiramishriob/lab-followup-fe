@@ -1,0 +1,70 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u3-worklist-rules",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "N/A",
+      "target": "N/A — devices/responsive layout is a UI concern; U3 is a library with no screens (kind: library). Owned by U5/U6/U7."
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "tech-stack-decisions.md (opening paragraph; \"Settled here\" response-time-target item)",
+      "note": "U3's scoring/ordering is a pure in-memory pass over already-fetched rows, no extra DB round trip; stays inside NFR2's 3-second budget at the ~300-row demo scale. Confirmed by Q2."
+    },
+    {
+      "id": "NFR3",
+      "status": "N/A",
+      "target": "N/A — durability of accepted marks and loaded files is U2 (import) and U4/U7 (marking/ledger) territory; U3 is a read-only computation library with no write path."
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.4"
+    },
+    {
+      "id": "NFR5",
+      "status": "OK",
+      "target": "NFR5.2"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.11, NFR6.12, NFR6.13"
+    },
+    {
+      "id": "NFR7",
+      "status": "N/A",
+      "target": "N/A — testing/coverage floor is enforced by CI and Build and Test, not an NFR-requirements artifact; U3's tests are written in Code Generation/Build and Test."
+    },
+    {
+      "id": "NFR8",
+      "status": "N/A",
+      "target": "N/A — deployment/rollback is an infrastructure-design and pipeline concern (U9); U3 ships no new deployable."
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.9"
+    },
+    {
+      "id": "NFR10",
+      "status": "OK",
+      "target": "BR15.1, BR15.2 (functional-design/rules.md)",
+      "note": "Stable ranking is a functional rule (ordering + tie-breakers), not a new security/tech-stack decision; recorded here because this stage's traceability still owes NFR10 for this unit."
+    }
+  ]
+}

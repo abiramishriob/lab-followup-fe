@@ -30,7 +30,9 @@ export function item(overrides: Partial<WorklistItem> = {}): WorklistItem {
     value: '8.9',
     unit: 'g/dL',
     band: 'Abnormal',
-    date_resulted: '2026-12-03',
+    score: 14,
+    reason: 'Abnormal result, no follow-up recorded',
+    next_step: 'Ask clinician',
     ...overrides,
   };
 }

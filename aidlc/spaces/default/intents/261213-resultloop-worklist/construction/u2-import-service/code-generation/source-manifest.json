@@ -1,0 +1,29 @@
+{
+  "stage": "code-generation",
+  "unit": "u2-import-service",
+  "version": 1,
+  "writes": [
+    { "path": "lab-followup-be@checkout/src/resultloop/storage/tables.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/storage/engine.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/storage/repository.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/service/banding.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/service/loader.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/service/upload_reader.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/api/schemas.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/api/routes.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/errors.py" },
+    { "path": "lab-followup-be@checkout/src/resultloop/logging_setup.py" },
+    { "path": "lab-followup-be@checkout/openapi.json" },
+    { "path": "lab-followup-be@checkout/tests/conftest.py" },
+    { "path": "lab-followup-be@checkout/tests/test_storage_engine.py" },
+    { "path": "lab-followup-be@checkout/tests/test_repository.py" },
+    { "path": "lab-followup-be@checkout/tests/test_banding.py" },
+    { "path": "lab-followup-be@checkout/tests/test_loader.py" },
+    { "path": "lab-followup-be@checkout/tests/test_api_load.py" },
+    { "path": "lab-followup-be@checkout/tests/test_api_errors.py" },
+    { "path": "lab-followup-be@checkout/tests/test_logging.py" },
+    { "path": "lab-followup-be@checkout/tests/test_performance.py" },
+    { "path": "lab-followup-be@checkout/tests/test_contract.py" },
+    { "path": "lab-followup-be@checkout/tests/test_upload_reader.py" }
+  ]
+}

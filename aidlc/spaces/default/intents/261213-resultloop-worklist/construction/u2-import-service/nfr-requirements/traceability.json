@@ -1,0 +1,68 @@
+{
+  "stage": "nfr-requirements",
+  "unit": "u2-import-service",
+  "upstream_ids": [
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4",
+    "NFR5",
+    "NFR6",
+    "NFR7",
+    "NFR8",
+    "NFR9",
+    "NFR10"
+  ],
+  "coverage": [
+    {
+      "id": "NFR1",
+      "status": "N/A",
+      "target": "U2 is a back-end service with no UI; device/layout targets belong to the screens units (U5-U7), carrying forward U1's NFR1.1"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "NFR2.7, NFR2.8, NFR2.9"
+    },
+    {
+      "id": "NFR3",
+      "status": "OK",
+      "target": "NFR3.7, NFR3.8, NFR3.9, NFR3.10"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "NFR4.3"
+    },
+    {
+      "id": "NFR5",
+      "status": "N/A",
+      "target": "U2 stores and parses rows only; it shows no on-screen wording. Display of the fixed band/reason text is U1's NFR5.1 and the screens units' concern"
+    },
+    {
+      "id": "NFR6",
+      "status": "OK",
+      "target": "NFR6.8, NFR6.9, NFR6.10"
+    },
+    {
+      "id": "NFR7",
+      "status": "N/A",
+      "target": "testing policy (coverage floor, CI, the end-to-end check) is fixed project-wide by U1's NFR7.1-NFR7.3; U2 adds no unit-specific testing requirement"
+    },
+    {
+      "id": "NFR8",
+      "status": "N/A",
+      "target": "deployment (auto-deploy, smoke check, rollback) is owned by U9 and Infrastructure Design"
+    },
+    {
+      "id": "NFR9",
+      "status": "OK",
+      "target": "NFR9.8, NFR9.9, NFR9.10, NFR9.11"
+    },
+    {
+      "id": "NFR10",
+      "status": "N/A",
+      "target": "stable ordering is U1's worklist-listing concern (NFR10.1, BR3.2); U2 only stores rows and does not order or rank them"
+    }
+  ]
+}

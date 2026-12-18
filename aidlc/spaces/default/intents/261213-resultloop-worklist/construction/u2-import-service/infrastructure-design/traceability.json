@@ -1,0 +1,42 @@
+{
+  "stage": "infrastructure-design",
+  "unit": "u2-import-service",
+  "upstream_ids": [
+    "NFR2.7",
+    "NFR2.8",
+    "NFR2.9",
+    "NFR6.8",
+    "NFR6.9",
+    "NFR6.10",
+    "NFR9.8",
+    "NFR2.10",
+    "NFR2.2",
+    "NFR2.6",
+    "NFR3.6",
+    "NFR3.7",
+    "NFR3.8",
+    "NFR3.9",
+    "NFR3.1",
+    "NFR7.1",
+    "NFR7.3"
+  ],
+  "coverage": [
+    { "id": "NFR2.7", "status": "OK", "target": "cicd-pipeline.md: back-end CI runs the timed clear_existing test with RESULTLOOP_PERF_FACTOR" },
+    { "id": "NFR2.8", "status": "OK", "target": "cicd-pipeline.md: back-end CI runs the timed add_on_top test with RESULTLOOP_PERF_FACTOR" },
+    { "id": "NFR2.9", "status": "OK", "target": "infrastructure-specification.md: composite index; monitoring-design.md: match-lookup timed metric" },
+    { "id": "NFR6.8", "status": "N/A", "target": "mode validation is application code (security-design); no infrastructure needed" },
+    { "id": "NFR6.9", "status": "N/A", "target": "parameterised queries are application code (security-design); no infrastructure needed" },
+    { "id": "NFR6.10", "status": "N/A", "target": "fixed reason text is application code (security-design); no infrastructure needed" },
+    { "id": "NFR9.8", "status": "OK", "target": "monitoring-design.md: Logs & Tracing, extended field allow-list, no log shipping" },
+    { "id": "NFR2.10", "status": "N/A", "target": "no row cap enforced (declined at nfr-requirements Q3); a policy decision, no infrastructure action" },
+    { "id": "NFR2.2", "status": "N/A", "target": "U1's requirement (worklist-read speed), already covered in U1's infrastructure-design.md; U2 does not touch the worklist reader" },
+    { "id": "NFR2.6", "status": "N/A", "target": "U1's requirement (worklist-read bound), already covered in U1's infrastructure-specification.md; U2 adds no new sizing" },
+    { "id": "NFR3.6", "status": "N/A", "target": "reuses U1's existing write-engine transaction lock unchanged; no new infrastructure configuration" },
+    { "id": "NFR3.7", "status": "N/A", "target": "transaction/rollback logic is application code (reliability-design); no infrastructure needed" },
+    { "id": "NFR3.8", "status": "N/A", "target": "row classification logic is application code (reliability-design); no infrastructure needed" },
+    { "id": "NFR3.9", "status": "OK", "target": "infrastructure-specification.md: same SQLite file at RESULTLOOP_DB_PATH, synchronous=FULL, unchanged from U1" },
+    { "id": "NFR3.1", "status": "N/A", "target": "U1's requirement (results durability), already covered in U1's infrastructure-specification.md; U2 adds no new storage configuration" },
+    { "id": "NFR7.1", "status": "OK", "target": "cicd-pipeline.md: 80% coverage gate extended to include U2's new tests" },
+    { "id": "NFR7.3", "status": "N/A", "target": "U1's requirement (end-to-end check), already covered in U1's infrastructure-design cicd-pipeline.md; U2 adds no new end-to-end infrastructure" }
+  ]
+}

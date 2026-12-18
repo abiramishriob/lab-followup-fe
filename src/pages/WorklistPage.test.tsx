@@ -13,7 +13,6 @@ const TWO_ITEMS = worklist(
       test_type: 'Potassium',
       value: '6.1',
       unit: 'mmol/L',
-      date_resulted: '2026-12-02',
     }),
     item({ result_id: 'r-1' }),
   ],
@@ -34,7 +33,6 @@ const ALLOWED_TEXT = new Set([
   'Test type',
   'Value',
   'Band',
-  'Result date',
   'Abnormal',
   UNREACHABLE_MESSAGE,
   TIMEOUT_MESSAGE,
@@ -57,7 +55,7 @@ function rowsText() {
 }
 
 describe('WorklistPage', () => {
-  it('lists the rows in the given order with all six fields', async () => {
+  it('lists the rows in the given order with all five fields', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => jsonResponse(TWO_ITEMS)),
@@ -65,8 +63,8 @@ describe('WorklistPage', () => {
     renderPage();
     await screen.findByTestId('worklist-table');
     expect(rowsText()).toEqual([
-      ['SYN-0002', 'Test Patient B', 'Potassium', '6.1 mmol/L', 'Abnormal', '2026-12-02'],
-      ['SYN-0001', 'Test Patient A', 'Haemoglobin', '8.9 g/dL', 'Abnormal', '2026-12-03'],
+      ['SYN-0002', 'Test Patient B', 'Potassium', '6.1 mmol/L', 'Abnormal'],
+      ['SYN-0001', 'Test Patient A', 'Haemoglobin', '8.9 g/dL', 'Abnormal'],
     ]);
   });
 

@@ -100,10 +100,14 @@ async function request<T>(
   }
 }
 
-/** POST /results/load with the chosen CSV file (WF1). */
+/**
+ * POST /results/load with the chosen CSV file (WF1). Until U5 adds the
+ * Clear existing / Add on top choice, every load replaces everything, as in U1.
+ */
 export function loadResults(file: File): Promise<ApiResult<LoadReport>> {
   const form = new FormData();
   form.append('file', file);
+  form.append('mode', 'clear_existing');
   return request<LoadReport>('/results/load', { method: 'POST', body: form }, LOAD_TIMEOUT_MS);
 }
 

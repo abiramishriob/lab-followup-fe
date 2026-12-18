@@ -1,7 +1,8 @@
 /**
  * The walking skeleton end to end (WF5; AC2.1.1, AC2.1.2, AC2.1.3).
  * Synthetic data only: the fixture has 5 rows, exactly 2 Abnormal by the
- * team catalogue (Haemoglobin 8.9, Potassium 6.1).
+ * team catalogue (Haemoglobin 8.9, Potassium 6.1). Since U3 every open item is
+ * listed (FR5), so the 3 Normal results follow the 2 Abnormal ones (FR8.1).
  */
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,25 +10,28 @@ import { expect, test, type Page } from '@playwright/test';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'skeleton-5-rows.csv');
 
-// BR3.2 order: older result date first (Potassium 2026-12-02, then Haemoglobin 2026-12-03).
-const EXPECTED_ROWS = [
+// The 2 Abnormal results rank first (FR8): Potassium, then Haemoglobin.
+const EXPECTED_TOP_ROWS = [
   { patientId: 'SYN-0002', testType: 'Potassium', value: '6.1 mmol/L' },
   { patientId: 'SYN-0001', testType: 'Haemoglobin', value: '8.9 g/dL' },
 ];
 
-async function expectTheTwoAbnormalRows(page: Page) {
+async function expectTheAbnormalRowsFirst(page: Page) {
   const rows = page.getByTestId('worklist-row');
-  await expect(rows).toHaveCount(2);
-  for (const [index, expected] of EXPECTED_ROWS.entries()) {
+  await expect(rows).toHaveCount(5);
+  for (const [index, expected] of EXPECTED_TOP_ROWS.entries()) {
     const cells = rows.nth(index).getByRole('cell');
     await expect(cells.nth(0)).toHaveText(expected.patientId);
     await expect(cells.nth(2)).toHaveText(expected.testType);
     await expect(cells.nth(3)).toHaveText(expected.value);
     await expect(cells.nth(4)).toHaveText('Abnormal');
   }
+  for (let index = EXPECTED_TOP_ROWS.length; index < 5; index++) {
+    await expect(rows.nth(index).getByRole('cell').nth(4)).toHaveText('Normal');
+  }
 }
 
-test('loading the 5-row file lists exactly its 2 Abnormal results, also after a reload', async ({
+test('loading the 5-row file lists its 2 Abnormal results first, also after a reload', async ({
   page,
 }) => {
   await page.goto('/load');
@@ -37,9 +41,9 @@ test('loading the 5-row file lists exactly its 2 Abnormal results, also after a 
 
   await expect(page.getByText('Rows read')).toBeVisible();
   await page.waitForURL('**/worklist');
-  await expectTheTwoAbnormalRows(page);
+  await expectTheAbnormalRowsFirst(page);
 
   // AC2.1.2: the list comes from the back end's storage, not the page.
   await page.reload();
-  await expectTheTwoAbnormalRows(page);
+  await expectTheAbnormalRowsFirst(page);
 });
