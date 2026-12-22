@@ -18,14 +18,14 @@ const MODES: { value: LoadMode; testId: string; label: string; hint: string }[] 
   {
     value: 'add_on_top',
     testId: 'mode-add',
-    label: 'Add on top of what is stored',
-    hint: 'keeps your marks and ledgers',
+    label: 'Add on top',
+    hint: 'Keeps what is stored, your marks and ledgers',
   },
   {
     value: 'clear_existing',
     testId: 'mode-clear',
     label: 'Clear existing',
-    hint: 'removes all results, marks and patient ledgers',
+    hint: 'Removes all results, marks and patient ledgers',
   },
 ];
 
@@ -116,25 +116,31 @@ export function LoadPage() {
           }}
         />
 
-        <fieldset className="flex flex-col gap-2" disabled={loading}>
+        <fieldset className="grid gap-3 sm:grid-cols-2" disabled={loading}>
           <legend className="sr-only">What to do with stored results</legend>
           {MODES.map((option) => (
-            <label key={option.value} className="flex items-start gap-2">
+            <label
+              key={option.value}
+              className={`relative flex cursor-pointer flex-col gap-1 rounded-lg border p-3 transition-colors focus-within:ring-2 focus-within:ring-blue-300 ${
+                mode === option.value
+                  ? 'border-blue-600 bg-blue-50 ring-1 ring-blue-600'
+                  : 'border-blue-200 bg-white hover:bg-blue-50'
+              }`}
+            >
               <input
                 type="radio"
                 name="mode"
                 value={option.value}
                 checked={mode === option.value}
                 data-testid={option.testId}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 onChange={() => {
                   setMode(option.value);
                   setState({ kind: 'idle' });
                 }}
               />
-              <span>
-                <span className="font-medium">{option.label}</span>
-                {` — ${option.hint}`}
-              </span>
+              <span className="font-semibold text-blue-900">{option.label}</span>
+              <span className="text-sm text-slate-600">{option.hint}</span>
             </label>
           ))}
         </fieldset>
