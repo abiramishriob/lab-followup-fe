@@ -70,7 +70,7 @@ test('a row opens its item detail with Why this rank, and Back returns to the li
   await expect(page.getByTestId('worklist-row')).toHaveCount(5);
 });
 
-test('marking a row Booked moves it to Done, and Undo brings it back (US4.1, FR12.2)', async ({
+test('marking a row Contacted moves it to Done, and Undo brings it back (US4.1, FR12.2)', async ({
   page,
 }) => {
   await page.goto('/load');
@@ -79,8 +79,8 @@ test('marking a row Booked moves it to Done, and Undo brings it back (US4.1, FR1
   await page.waitForURL('**/worklist');
   await expect(page.getByTestId('worklist-row')).toHaveCount(5);
 
-  await page.getByTestId('worklist-row').first().getByTestId('mark-booked').click();
-  await expect(page.getByTestId('snackbar')).toContainText('Marked Booked');
+  await page.getByTestId('worklist-row').first().getByTestId('mark-contacted').click();
+  await expect(page.getByTestId('snackbar')).toContainText('Marked Contacted');
   await expect(page.getByTestId('worklist-row')).toHaveCount(4);
 
   await page.getByTestId('done-count').click();

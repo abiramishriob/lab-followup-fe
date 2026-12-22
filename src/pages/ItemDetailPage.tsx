@@ -118,6 +118,7 @@ export function ItemDetailPage() {
             <MarkButtons
               resultId={item.result_id}
               patientId={item.patient_id}
+              nextStep={item.next_step}
               onChanged={(closing) => (closing ? navigate('/worklist') : setReloads((n) => n + 1))}
             />
             <Link

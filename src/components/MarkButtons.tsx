@@ -5,17 +5,37 @@ import { NOT_SAVED_MESSAGE, useSnackbar } from './Snackbar';
 export const MARKS: MarkValue[] = ['No Action Needed', 'Booked', 'Contacted', 'No response'];
 
 /**
- * The four one-tap marks (US4.1, US4.2). No confirmation: a saved mark shows
+ * Which marks make sense for each fixed next step (FR9). An unknown step shows
+ * all four, so a new wording never leaves an item unmarkable.
+ */
+const MARKS_BY_NEXT_STEP: Record<string, MarkValue[]> = {
+  'Call patient again': ['Booked', 'Contacted', 'No response'],
+  'Call patient to rebook': ['Booked', 'Contacted', 'No response'],
+  'Rebook test': ['Booked', 'Contacted'],
+  'Ask clinician': ['Contacted'],
+  'Check with lab': ['Contacted'],
+  "Inform patient of the clinician's review": ['Contacted', 'No response'],
+  'Mark No Action Needed': ['No Action Needed'],
+};
+
+export function marksFor(nextStep: string): MarkValue[] {
+  return MARKS_BY_NEXT_STEP[nextStep] ?? MARKS;
+}
+
+/**
+ * The one-tap one-tap marks (US4.1, US4.2). No confirmation: a saved mark shows
  * a snackbar with UNDO. `onChanged(closing)` runs after a mark or an undo is
  * saved so the screen can refresh; `closing` is true when the item left Open.
  */
 export function MarkButtons({
   resultId,
   patientId,
+  nextStep,
   onChanged,
 }: {
   resultId: string;
   patientId: string;
+  nextStep: string;
   onChanged: (closing: boolean) => void;
 }) {
   const [busy, setBusy] = useState(false);
@@ -46,11 +66,11 @@ export function MarkButtons({
 
   return (
     <div
-      className="grid min-w-[11rem] grid-cols-2 gap-1"
+      className="flex min-w-[11rem] flex-wrap gap-1"
       role="group"
       aria-label={`Mark ${patientId}`}
     >
-      {MARKS.map((value) => (
+      {marksFor(nextStep).map((value) => (
         <button
           key={value}
           type="button"
