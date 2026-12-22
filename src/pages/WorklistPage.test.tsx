@@ -41,6 +41,12 @@ const ALLOWED_TEXT = new Set([
   NOTHING_OPEN_MESSAGE,
   'Load a file',
   'Open 2',
+  'Done 0',
+  'Mark',
+  'No Action Needed',
+  'Booked',
+  'Contacted',
+  'No response',
   '1',
   '2',
   'Clinician',
@@ -72,9 +78,15 @@ function renderPage() {
   );
 }
 
-function stubList(...responses: Response[]) {
-  const fetchMock = vi.fn();
-  for (const response of responses) fetchMock.mockResolvedValueOnce(response);
+/** GET /worklist answers come from the queue in order; GET /done is always empty. */
+function stubList(...responses: (Response | Error)[]) {
+  const queue = [...responses];
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    if (String(input).endsWith('/done')) return Promise.resolve(jsonResponse({ items: [] }));
+    const next = queue.shift();
+    if (next === undefined) return Promise.reject(new Error('no more stubbed answers'));
+    return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+  });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
@@ -162,11 +174,7 @@ describe('WorklistPage', () => {
 
   it('keeps the last list on screen when a refresh fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse(TWO_ITEMS))
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    vi.stubGlobal('fetch', fetchMock);
+    stubList(jsonResponse(TWO_ITEMS), new TypeError('Failed to fetch'));
     renderPage();
     await screen.findByTestId('worklist-list');
     fireEvent.click(screen.getByTestId('retry'));
@@ -205,7 +213,11 @@ describe('WorklistPage', () => {
     let answer: (r: Response) => void = () => {};
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))),
+      vi.fn((input: RequestInfo | URL) =>
+        String(input).endsWith('/done')
+          ? Promise.resolve(jsonResponse({ items: [] }))
+          : new Promise<Response>((resolve) => (answer = resolve)),
+      ),
     );
     renderPage();
     expect(screen.getByRole('status')).toHaveTextContent('Loading…');
@@ -216,11 +228,11 @@ describe('WorklistPage', () => {
 
   it('shows only fixed strings from the allowed set besides file values', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    stubList(jsonResponse(TWO_ITEMS));
-    const fetchMock = vi.mocked(fetch);
-    fetchMock
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockResolvedValueOnce(jsonResponse(worklist([], 0)));
+    stubList(
+      jsonResponse(TWO_ITEMS),
+      new TypeError('Failed to fetch'),
+      jsonResponse(worklist([], 0)),
+    );
     const { container } = renderPage();
     const seen = new Set<string>();
     const collect = () => {
