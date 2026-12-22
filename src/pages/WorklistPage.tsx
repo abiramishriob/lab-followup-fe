@@ -80,7 +80,7 @@ function Row({
       <td className="whitespace-nowrap px-3 py-3 text-slate-600">
         {overdueText(item.days_overdue)}
       </td>
-      <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-blue-900">{`score ${item.score}`}</td>
+      <td className="whitespace-nowrap px-3 py-3 font-semibold text-blue-900">{`score ${item.score}`}</td>
       <td className="px-3 py-3">
         <MarkButtons
           resultId={item.result_id}
@@ -382,7 +382,7 @@ export function WorklistPage() {
                     <th className={`${TH} hidden lg:table-cell`}>Next step</th>
                     <th className={`${TH} hidden md:table-cell`}>Clinician</th>
                     <th className={TH}>Overdue</th>
-                    <th className={`${TH} text-right`}>Score</th>
+                    <th className={TH}>Score</th>
                     <th className={TH}>Mark</th>
                   </tr>
                 </thead>
