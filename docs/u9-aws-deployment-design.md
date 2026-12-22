@@ -13,6 +13,8 @@ Status: proposal. Nothing is created in AWS by this document. Region: `us-east-1
 | NFR9   | The back end logs every request and load. Logs must be kept somewhere readable.                                                                        |
 | Brief  | GitHub Actions with OIDC, builds tagged with the commit, single user, synthetic data, cheap, first to cut.                                             |
 
+**Users:** one, the care coordinator. There is no login and there are no user roles, so no Cognito or role groups are planned. The clinician is data in the file and a filter on the worklist, not a user. The only access control is AWS-side (OIDC deploy roles, the instance role and the CloudFront-only security group).
+
 The SQLite file is the deciding constraint: the back end needs a disk that survives a restart and is not shared between instances.
 
 ## 2. Decision
