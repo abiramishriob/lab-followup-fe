@@ -15,47 +15,52 @@ function valueText(item: WorklistItem): string {
 
 function Row({ item, rank }: { item: WorklistItem; rank: number }) {
   return (
-    <li className="worklist-row" data-testid="worklist-row">
-      <span className="row-rank">{rank}</span>
-      <div className="row-main">
-        <div className="row-patient" data-file-value>
-          <span data-testid="row-patient-id">{item.patient_id}</span>{' '}
-          <span data-testid="row-patient-name">{item.patient_name ?? ''}</span>
+    <tr
+      className="align-top odd:bg-white even:bg-blue-50/40 hover:bg-blue-50"
+      data-testid="worklist-row"
+    >
+      <td className="px-3 py-3 font-semibold text-blue-700">{rank}</td>
+      <td className="px-3 py-3" data-file-value>
+        <div className="font-medium" data-testid="row-patient-id">
+          {item.patient_id}
         </div>
-        <div className="row-test" data-file-value>
-          <Link to={`/worklist/${encodeURIComponent(item.result_id)}`} className="row-link">
-            <span data-testid="row-test">{item.test_type}</span>
-          </Link>
+        <div className="text-slate-500" data-testid="row-patient-name">
+          {item.patient_name ?? ''}
         </div>
-        <div className="row-reason" data-file-value>
-          {item.reason}
-        </div>
-        <div className="row-next" data-file-value>
-          {item.next_step}
-        </div>
-      </div>
-      <div className="row-facts">
-        <span className="row-extra" data-file-value data-testid="row-value">
-          {valueText(item)}
-        </span>
-        <BandChip band={item.band} />
+      </td>
+      <td className="px-3 py-3" data-file-value>
+        <Link to={`/worklist/${encodeURIComponent(item.result_id)}`} className="font-semibold">
+          <span data-testid="row-test">{item.test_type}</span>
+        </Link>
         {(item.lab || item.lab_range) && (
-          <span className="row-extra" data-file-value>
+          <div className="text-xs text-slate-500">
             {item.lab ?? ''}
             {item.lab_range ? ` (lab range: ${item.lab_range})` : ''}
-          </span>
+          </div>
         )}
-        {item.ordering_clinician && (
-          <span className="row-extra" data-file-value>
-            {item.ordering_clinician}
-          </span>
-        )}
-        <span>{overdueText(item.days_overdue)}</span>
-        <span className="row-score">{`score ${item.score}`}</span>
-      </div>
-    </li>
+      </td>
+      <td className="hidden px-3 py-3 md:table-cell" data-file-value data-testid="row-value">
+        {valueText(item)}
+      </td>
+      <td className="px-3 py-3">
+        <BandChip band={item.band} />
+      </td>
+      <td className="px-3 py-3" data-file-value>
+        {item.reason}
+      </td>
+      <td className="hidden px-3 py-3 font-medium text-blue-800 lg:table-cell" data-file-value>
+        {item.next_step}
+      </td>
+      <td className="hidden px-3 py-3 text-slate-600 md:table-cell" data-file-value>
+        {item.ordering_clinician ?? ''}
+      </td>
+      <td className="px-3 py-3 text-slate-600">{overdueText(item.days_overdue)}</td>
+      <td className="px-3 py-3 text-right font-semibold text-blue-900">{`score ${item.score}`}</td>
+    </tr>
   );
 }
+
+const TH = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide';
 
 /**
  * S1, Open tab (U6): every open item in the back end's order (BR15.1), with
@@ -107,11 +112,13 @@ export function WorklistPage() {
 
       {loading && (
         <>
-          <p role="status">Loading…</p>
+          <p role="status" className="text-blue-700">
+            Loading…
+          </p>
           {!list && (
             <div aria-hidden="true" className="skeleton-list">
               {[1, 2, 3].map((n) => (
-                <div key={n} className="skeleton-row" />
+                <div key={n} className="mt-2 h-14 animate-pulse rounded-md bg-blue-100" />
               ))}
             </div>
           )}
@@ -119,13 +126,18 @@ export function WorklistPage() {
       )}
 
       {error && (
-        <p role="alert" className="message-error">
+        <p role="alert" className="message-error mb-3">
           {error}
         </p>
       )}
 
       {!loading && (
-        <button type="button" data-testid="retry" onClick={() => void refresh()}>
+        <button
+          type="button"
+          className="btn mb-2"
+          data-testid="retry"
+          onClick={() => void refresh()}
+        >
           {error ? 'Try again' : 'Refresh'}
         </button>
       )}
@@ -139,13 +151,17 @@ export function WorklistPage() {
 
       {list && list.items.length > 0 && (
         <>
-          <div className="worklist-bar">
-            <h2 className="tab-label" data-testid="open-count">
+          <div className="mt-4 mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2
+              className="!m-0 text-sm font-semibold uppercase tracking-wide"
+              data-testid="open-count"
+            >
               {`Open ${list.items.length}`}
             </h2>
-            <label className="clinician-filter">
+            <label className="flex items-center gap-2 text-sm text-slate-600">
               Clinician{' '}
               <select
+                className="field"
                 value={clinician}
                 onChange={(event) => setClinician(event.target.value)}
                 data-testid="clinician-filter"
@@ -165,16 +181,41 @@ export function WorklistPage() {
               <span>No open items for </span>
               <span data-file-value>{clinician}</span>
               <span>. </span>
-              <button type="button" onClick={() => setClinician(ALL_CLINICIANS)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setClinician(ALL_CLINICIANS)}
+              >
                 Show all clinicians
               </button>
             </p>
           ) : (
-            <ol className="worklist" data-testid="worklist-list">
-              {shown.map((item, index) => (
-                <Row key={item.result_id} item={item} rank={index + 1} />
-              ))}
-            </ol>
+            <div className="overflow-x-auto rounded-lg border border-blue-100 shadow-sm">
+              <table
+                className="w-full min-w-[34rem] border-collapse text-sm"
+                data-testid="worklist-list"
+              >
+                <thead className="bg-blue-600 text-white">
+                  <tr>
+                    <th className={TH}>#</th>
+                    <th className={TH}>Patient</th>
+                    <th className={TH}>Test</th>
+                    <th className={`${TH} hidden md:table-cell`}>Result</th>
+                    <th className={TH}>Band</th>
+                    <th className={TH}>Why it is here</th>
+                    <th className={`${TH} hidden lg:table-cell`}>Next step</th>
+                    <th className={`${TH} hidden md:table-cell`}>Clinician</th>
+                    <th className={TH}>Overdue</th>
+                    <th className={`${TH} text-right`}>Score</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-blue-100">
+                  {shown.map((item, index) => (
+                    <Row key={item.result_id} item={item} rank={index + 1} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </>
       )}

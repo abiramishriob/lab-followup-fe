@@ -9,8 +9,10 @@ const NOT_RECORDED = 'Not recorded';
 function Field({ label, value }: { label: string; value: string | null | undefined }) {
   return (
     <>
-      <dt>{label}</dt>
-      <dd data-file-value>{value || NOT_RECORDED}</dd>
+      <dt className="text-slate-500">{label}</dt>
+      <dd data-file-value className="font-medium">
+        {value || NOT_RECORDED}
+      </dd>
     </>
   );
 }
@@ -49,13 +51,17 @@ export function ItemDetailPage() {
 
   return (
     <section aria-labelledby="detail-heading">
-      <p>
+      <p className="mb-4">
         <Link to="/worklist" data-testid="back-to-worklist">
           Back to worklist
         </Link>
       </p>
 
-      {loading && <p role="status">Loading…</p>}
+      {loading && (
+        <p role="status" className="text-blue-700">
+          Loading…
+        </p>
+      )}
 
       {failed && (
         <p role="alert" className="message-error">
@@ -69,9 +75,9 @@ export function ItemDetailPage() {
             {`${item.test_type} — ${item.patient_id}${item.patient_name ? ` ${item.patient_name}` : ''}`}
           </h1>
 
-          <dl className="detail-grid">
+          <dl className="card grid grid-cols-[max-content_1fr] items-center gap-x-8 gap-y-2">
             <Field label="Result" value={item.unit ? `${item.value} ${item.unit}` : item.value} />
-            <dt>Band</dt>
+            <dt className="text-slate-500">Band</dt>
             <dd>
               <BandChip band={item.band} />
             </dd>
@@ -79,28 +85,28 @@ export function ItemDetailPage() {
             <Field label="Lab range" value={item.lab_range} />
             <Field label="Clinician" value={item.ordering_clinician} />
             <Field label="Ordered" value={item.date_ordered} />
-            <dt>Overdue</dt>
-            <dd>{overdueText(item.days_overdue)}</dd>
+            <dt className="text-slate-500">Overdue</dt>
+            <dd className="font-medium">{overdueText(item.days_overdue)}</dd>
           </dl>
 
           <h2>Why it is here</h2>
-          <p data-file-value data-testid="detail-reason">
+          <p data-file-value data-testid="detail-reason" className="card">
             {item.reason}
           </p>
           <h2>Next step</h2>
-          <p data-file-value data-testid="detail-next-step">
+          <p data-file-value data-testid="detail-next-step" className="card">
             {item.next_step}
           </p>
 
           <h2>Why this rank</h2>
-          <ul className="score-parts" data-testid="score-parts">
+          <ul className="card max-w-sm divide-y divide-blue-100 p-0" data-testid="score-parts">
             {(item.score_parts ?? []).map((part) => (
-              <li key={part.part}>
+              <li key={part.part} className="flex justify-between gap-4 px-4 py-2">
                 <span data-file-value>{part.part}</span>
                 <span>{`+${part.points}`}</span>
               </li>
             ))}
-            <li className="score-total">
+            <li className="flex justify-between gap-4 bg-blue-50 px-4 py-2 font-bold text-blue-900">
               <span>Total</span>
               <span data-testid="score-total">{item.score}</span>
             </li>
