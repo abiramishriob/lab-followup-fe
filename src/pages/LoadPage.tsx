@@ -1,35 +1,58 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { loadResults, type LoadReport } from '../api/client';
+import { useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router';
+import { loadResults, type LoadMode, type LoadReport } from '../api/client';
 import { checkFileSize } from '../lib/fileCheck';
 
-/** How long the counts stay on screen before the Worklist opens (BR6.2). */
-export const DONE_DELAY_MS = 1500;
+export const CLEAR_TITLE = 'Clear everything?';
+export const CLEAR_TEXT = 'This removes all results, marks and patient ledgers. Continue?';
 
 type LoadState =
   | { kind: 'idle' }
+  | { kind: 'confirming' }
   | { kind: 'loading' }
   | { kind: 'done'; report: LoadReport }
   | { kind: 'refused'; message: string }
   | { kind: 'failed'; message: string };
 
-/** WF1: choose a CSV file, send it, show the counts, then go to the Worklist. */
-export function LoadPage({ doneDelayMs = DONE_DELAY_MS }: { doneDelayMs?: number }) {
-  const navigate = useNavigate();
+const MODES: { value: LoadMode; testId: string; label: string; hint: string }[] = [
+  {
+    value: 'add_on_top',
+    testId: 'mode-add',
+    label: 'Add on top of what is stored',
+    hint: 'keeps your marks and ledgers',
+  },
+  {
+    value: 'clear_existing',
+    testId: 'mode-clear',
+    label: 'Clear existing',
+    hint: 'removes all results, marks and patient ledgers',
+  },
+];
+
+function Count({ label, value }: { label: string; value: number }) {
+  return (
+    <>
+      <dt className="text-slate-500">{label}</dt>
+      <dd className="font-semibold">{value}</dd>
+    </>
+  );
+}
+
+/**
+ * S4 (WF1): choose a CSV file and Add on top or Clear existing, confirm a
+ * Clear, then see the counts and any rejected rows before going to the
+ * Worklist. LOAD stays disabled until a file and an option are chosen.
+ */
+export function LoadPage() {
   const [file, setFile] = useState<File | null>(null);
+  const [mode, setMode] = useState<LoadMode | null>(null);
   const [state, setState] = useState<LoadState>({ kind: 'idle' });
   const inFlight = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
-    if (state.kind !== 'done') return;
-    const timer = setTimeout(() => navigate('/worklist'), doneDelayMs);
-    return () => clearTimeout(timer);
-  }, [state, doneDelayMs, navigate]);
-
-  async function send(event: FormEvent) {
-    event.preventDefault();
+  async function send() {
     // Sending is disabled while loading, so a double click sends the file once.
-    if (!file || inFlight.current) return;
+    if (!file || !mode || inFlight.current) return;
     const tooBig = checkFileSize(file);
     if (tooBig) {
       setState({ kind: 'refused', message: tooBig });
@@ -37,7 +60,7 @@ export function LoadPage({ doneDelayMs = DONE_DELAY_MS }: { doneDelayMs?: number
     }
     inFlight.current = true;
     setState({ kind: 'loading' });
-    const result = await loadResults(file);
+    const result = await loadResults(file, mode);
     inFlight.current = false;
     if (result.ok) {
       setState({ kind: 'done', report: result.data });
@@ -48,14 +71,37 @@ export function LoadPage({ doneDelayMs = DONE_DELAY_MS }: { doneDelayMs?: number
     }
   }
 
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!file || !mode || inFlight.current) return;
+    if (mode === 'clear_existing') {
+      setState({ kind: 'confirming' });
+    } else {
+      void send();
+    }
+  }
+
+  function cancel() {
+    formRef.current?.reset();
+    setFile(null);
+    setMode(null);
+    setState({ kind: 'idle' });
+  }
+
   const loading = state.kind === 'loading';
+  const report = state.kind === 'done' ? state.report : null;
+  const rejected = report?.rows_rejected ?? [];
 
   return (
     <section aria-labelledby="load-heading">
       <h1 id="load-heading">Load results</h1>
-      <form onSubmit={send} className="card flex max-w-xl flex-col items-start gap-3">
+      <form
+        ref={formRef}
+        onSubmit={submit}
+        className="card flex max-w-xl flex-col items-start gap-3"
+      >
         <label htmlFor="results-file" className="font-medium text-blue-900">
-          Choose a CSV results file
+          Results file (CSV, up to 5 MB / 5,000 rows)
         </label>
         <input
           id="results-file"
@@ -69,9 +115,49 @@ export function LoadPage({ doneDelayMs = DONE_DELAY_MS }: { doneDelayMs?: number
             setState({ kind: 'idle' });
           }}
         />
-        <button type="submit" className="btn" data-testid="load-submit" disabled={!file || loading}>
-          Load file
-        </button>
+
+        <fieldset className="flex flex-col gap-2" disabled={loading}>
+          <legend className="sr-only">What to do with stored results</legend>
+          {MODES.map((option) => (
+            <label key={option.value} className="flex items-start gap-2">
+              <input
+                type="radio"
+                name="mode"
+                value={option.value}
+                checked={mode === option.value}
+                data-testid={option.testId}
+                onChange={() => {
+                  setMode(option.value);
+                  setState({ kind: 'idle' });
+                }}
+              />
+              <span>
+                <span className="font-medium">{option.label}</span>
+                {` — ${option.hint}`}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="btn-secondary"
+            data-testid="load-cancel"
+            disabled={loading}
+            onClick={cancel}
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="btn"
+            data-testid="load-submit"
+            disabled={!file || !mode || loading}
+          >
+            Load file
+          </button>
+        </div>
       </form>
 
       {loading && (
@@ -80,18 +166,73 @@ export function LoadPage({ doneDelayMs = DONE_DELAY_MS }: { doneDelayMs?: number
         </p>
       )}
 
-      {state.kind === 'done' && (
-        <dl
-          className="card mt-4 grid max-w-xl grid-cols-[max-content_1fr] gap-x-6 gap-y-1"
-          role="status"
+      {state.kind === 'confirming' && (
+        <div
+          className="fixed inset-0 z-30 flex items-center justify-center bg-blue-950/40 p-4"
+          data-testid="clear-dialog"
         >
-          <dt>Rows read</dt>
-          <dd className="font-semibold">{state.report.rows_read}</dd>
-          <dt>Rows stored</dt>
-          <dd className="font-semibold">{state.report.rows_stored}</dd>
-          <dt>Rows skipped</dt>
-          <dd className="font-semibold">{state.report.rows_skipped}</dd>
-        </dl>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="clear-title"
+            className="card max-w-md shadow-xl"
+          >
+            <h2 id="clear-title" className="!mt-0">
+              {CLEAR_TITLE}
+            </h2>
+            <p>{CLEAR_TEXT}</p>
+            <div className="mt-4 flex justify-end gap-2">
+              <button
+                type="button"
+                className="btn-secondary"
+                data-testid="clear-cancel"
+                onClick={() => setState({ kind: 'idle' })}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn"
+                data-testid="clear-confirm"
+                onClick={() => void send()}
+              >
+                Clear and load
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {report && (
+        <div className="card mt-4 max-w-xl" role="status" data-testid="load-summary">
+          <h2 className="!mt-0">Load complete</h2>
+          <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1">
+            <Count label="Rows read" value={report.rows_read} />
+            <Count label="Added" value={report.results_added} />
+            <Count label="Updated" value={report.results_updated} />
+            <Count label="Rejected" value={rejected.length} />
+            <Count label="Flagged for missing information" value={report.rows_flagged} />
+          </dl>
+          {rejected.length > 0 && (
+            <>
+              <h3 className="mt-4 font-semibold text-blue-900">Rejected rows</h3>
+              <ul className="list-disc pl-5" data-testid="rejected-rows">
+                {rejected.map((row) => (
+                  <li key={row.row_number} data-file-value>
+                    {`Row ${row.row_number} — ${row.reason}`}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <Link
+            to="/worklist"
+            className="btn mt-4 no-underline hover:!text-white"
+            data-testid="go-to-worklist"
+          >
+            Go to worklist
+          </Link>
+        </div>
       )}
 
       {(state.kind === 'refused' || state.kind === 'failed') && (

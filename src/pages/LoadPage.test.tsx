@@ -5,7 +5,15 @@ import { MAX_FILE_BYTES } from '../lib/fileCheck';
 import { csvFile, jsonResponse } from '../test/fakeApi';
 import { LoadPage } from './LoadPage';
 
-const REPORT = { rows_read: 5, rows_stored: 4, rows_skipped: 1 };
+const REPORT = {
+  rows_read: 5,
+  rows_stored: 4,
+  rows_skipped: 1,
+  results_added: 3,
+  results_updated: 1,
+  rows_flagged: 2,
+  rows_rejected: [{ row_number: 4, reason: 'No patient ID' }],
+};
 
 function deferredFetch() {
   let resolve: (response: Response) => void = () => {};
@@ -19,19 +27,20 @@ function deferredFetch() {
   return { fetchMock, answer: (response: Response) => resolve(response) };
 }
 
-function renderLoadPage(doneDelayMs = 20) {
+function renderLoadPage() {
   render(
     <MemoryRouter initialEntries={['/load']}>
       <Routes>
-        <Route path="/load" element={<LoadPage doneDelayMs={doneDelayMs} />} />
+        <Route path="/load" element={<LoadPage />} />
         <Route path="/worklist" element={<p>Worklist page reached</p>} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-function chooseFile(file: File = csvFile()) {
+function chooseFile(file: File = csvFile(), mode: 'add' | 'clear' = 'add') {
   fireEvent.change(screen.getByTestId('file-input'), { target: { files: [file] } });
+  fireEvent.click(screen.getByTestId(`mode-${mode}`));
 }
 
 describe('LoadPage', () => {
@@ -48,18 +57,75 @@ describe('LoadPage', () => {
     expect(await screen.findByText('Rows read')).toBeInTheDocument();
   });
 
-  it('shows the counts, then opens the Worklist', async () => {
+  it('shows the counts and rejected rows, then goes to the Worklist on request', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => jsonResponse(REPORT)),
     );
-    renderLoadPage(50);
+    renderLoadPage();
     chooseFile();
     fireEvent.click(screen.getByTestId('load-submit'));
-    expect(await screen.findByText('Rows stored')).toBeInTheDocument();
-    expect(screen.getByText('4')).toBeInTheDocument();
-    expect(screen.getByText('1')).toBeInTheDocument();
+    const summary = await screen.findByTestId('load-summary');
+    expect(summary).toHaveTextContent('Load complete');
+    expect(summary).toHaveTextContent('Rows read5');
+    expect(summary).toHaveTextContent('Added3');
+    expect(summary).toHaveTextContent('Updated1');
+    expect(summary).toHaveTextContent('Rejected1');
+    expect(summary).toHaveTextContent('Flagged for missing information2');
+    expect(screen.getByTestId('rejected-rows')).toHaveTextContent('Row 4 — No patient ID');
+    expect(screen.queryByText('Worklist page reached')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('go-to-worklist'));
     expect(await screen.findByText('Worklist page reached')).toBeInTheDocument();
+  });
+
+  it('keeps Load disabled until a file and an option are chosen', () => {
+    renderLoadPage();
+    fireEvent.change(screen.getByTestId('file-input'), { target: { files: [csvFile()] } });
+    expect(screen.getByTestId('load-submit')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('mode-add'));
+    expect(screen.getByTestId('load-submit')).toBeEnabled();
+  });
+
+  it('sends Add on top without asking for confirmation', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse(REPORT));
+    vi.stubGlobal('fetch', fetchMock);
+    renderLoadPage();
+    chooseFile(csvFile(), 'add');
+    fireEvent.click(screen.getByTestId('load-submit'));
+    await screen.findByTestId('load-summary');
+    expect(screen.queryByTestId('clear-dialog')).not.toBeInTheDocument();
+    const form = fetchMock.mock.calls[0]?.[1]?.body as FormData;
+    expect(form.get('mode')).toBe('add_on_top');
+  });
+
+  it('asks before Clear existing: Cancel sends nothing, Clear and load sends clear_existing', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () => jsonResponse(REPORT));
+    vi.stubGlobal('fetch', fetchMock);
+    renderLoadPage();
+    chooseFile(csvFile(), 'clear');
+    fireEvent.click(screen.getByTestId('load-submit'));
+    const dialog = screen.getByTestId('clear-dialog');
+    expect(dialog).toHaveTextContent('Clear everything?');
+    expect(dialog).toHaveTextContent(
+      'This removes all results, marks and patient ledgers. Continue?',
+    );
+    fireEvent.click(screen.getByTestId('clear-cancel'));
+    expect(screen.queryByTestId('clear-dialog')).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('load-submit'));
+    fireEvent.click(screen.getByTestId('clear-confirm'));
+    await screen.findByTestId('load-summary');
+    const form = fetchMock.mock.calls[0]?.[1]?.body as FormData;
+    expect(form.get('mode')).toBe('clear_existing');
+  });
+
+  it('Cancel on the form clears the choices', () => {
+    renderLoadPage();
+    chooseFile();
+    fireEvent.click(screen.getByTestId('load-cancel'));
+    expect(screen.getByTestId('load-submit')).toBeDisabled();
+    expect(screen.getByTestId('mode-add')).not.toBeChecked();
   });
 
   it("shows the back end's refusal message and stays", async () => {
