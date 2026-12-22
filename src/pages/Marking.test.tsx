@@ -71,7 +71,9 @@ function renderAt(path: string) {
   );
 }
 
-const ONE = worklist([item({ result_id: 'r-1', patient_id: 'SYN-0001' })]);
+const ONE = worklist([
+  item({ result_id: 'r-1', patient_id: 'SYN-0001', next_step: 'Call patient again' }),
+]);
 const DONE_ITEM = {
   result_id: 'r-1',
   mark_id: 'm-9',
@@ -181,5 +183,15 @@ describe('patient ledger', () => {
     stubApi({ ledger: [] });
     renderAt('/patients/SYN-0001/ledger');
     expect(await screen.findByText(LEDGER_EMPTY_MESSAGE)).toBeInTheDocument();
+  });
+});
+
+describe('marks follow the next step', () => {
+  it('offers only the marks that fit each next step', async () => {
+    const { marksFor } = await import('../components/MarkButtons');
+    expect(marksFor('Ask clinician')).toEqual(['Contacted']);
+    expect(marksFor('Mark No Action Needed')).toEqual(['No Action Needed']);
+    expect(marksFor('Call patient again')).not.toContain('No Action Needed');
+    expect(marksFor('Something new')).toHaveLength(4);
   });
 });

@@ -82,7 +82,12 @@ function Row({
       </td>
       <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-blue-900">{`score ${item.score}`}</td>
       <td className="px-3 py-3">
-        <MarkButtons resultId={item.result_id} patientId={item.patient_id} onChanged={onChanged} />
+        <MarkButtons
+          resultId={item.result_id}
+          patientId={item.patient_id}
+          nextStep={item.next_step}
+          onChanged={onChanged}
+        />
       </td>
     </tr>
   );
