@@ -115,3 +115,12 @@ export function loadResults(file: File): Promise<ApiResult<LoadReport>> {
 export function getWorklist(): Promise<ApiResult<WorklistResponse>> {
   return request<WorklistResponse>('/worklist', { method: 'GET' }, WORKLIST_TIMEOUT_MS);
 }
+
+/** GET /results/{result_id}: one item in the same shape as a worklist row (S2). */
+export function getResult(resultId: string): Promise<ApiResult<WorklistItem>> {
+  return request<WorklistItem>(
+    `/results/${encodeURIComponent(resultId)}`,
+    { method: 'GET' },
+    WORKLIST_TIMEOUT_MS,
+  );
+}

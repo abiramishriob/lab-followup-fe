@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Done list
+         * @description Every closed item with its closing mark, newest first (BR19.1).
+         */
+        get: operations["done_done_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -34,8 +54,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Mark a result (built in U4)
-         * @description Records a coordinator's mark on a Result. Answers 501 until U4 builds it.
+         * Mark a result
+         * @description Records one coordinator mark on a Result (BR18.1). No Action Needed, Booked and Contacted close the item (BR18.2); No response never does (BR18.3). Any mark is accepted whatever the band (BR18.4). The same mark on the same Result within 2 seconds returns the existing mark and stores nothing new (BR18.5).
          */
         post: operations["create_mark_marks_post"];
         delete?: never;
@@ -55,8 +75,8 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Undo a mark (built in U4)
-         * @description Undoes a mark. Answers 501 until U4 builds it.
+         * Undo a mark
+         * @description Deletes a coordinator-made mark (BR19.2, BR19.3). The item reopens or the unanswered count drops on the next read. 404 for an unknown id or a file-sourced entry, with the same wording for both (BR19.4).
          */
         delete: operations["undo_mark_marks__mark_id__delete"];
         options?: never;
@@ -72,8 +92,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Patient ledger (built in U4)
-         * @description A patient's ledger entries. Answers 501 until U4 builds it.
+         * Patient ledger
+         * @description Every mark and unanswered contact for a patient, coordinator and file entries alike, newest first (BR20.1). An unknown patient gets 200 with an empty list (BR20.2).
          */
         get: operations["patient_ledger_patients__patient_id__ledger_get"];
         put?: never;
@@ -175,6 +195,53 @@ export interface components {
              * @constant
              */
             cleared: true;
+        };
+        /**
+         * DoneItem
+         * @description One row of the Done tab (BR19.1): a closed item with its closing mark.
+         *     Not ranked, so it has no score, reason or next step.
+         */
+        DoneItem: {
+            /**
+             * Band
+             * @enum {string}
+             */
+            band: "Normal" | "Borderline" | "Abnormal" | "Unbanded";
+            /** Lab */
+            lab?: string | null;
+            /** Lab Range */
+            lab_range?: string | null;
+            /**
+             * Mark
+             * @enum {string}
+             */
+            mark: "No Action Needed" | "Booked" | "Contacted";
+            /**
+             * Mark Id
+             * @description Send this to DELETE /marks/{mark_id} to undo.
+             */
+            mark_id: string;
+            /**
+             * Marked At
+             * Format: date-time
+             */
+            marked_at: string;
+            /** Ordering Clinician */
+            ordering_clinician?: string | null;
+            /** Patient Name */
+            patient_name?: string | null;
+            /** Result Id */
+            result_id: string;
+            /** Test Type */
+            test_type?: string | null;
+        };
+        /** DoneResponse */
+        DoneResponse: {
+            /**
+             * Items
+             * @description Newest closing mark first (BR19.1).
+             */
+            items: components["schemas"]["DoneItem"][];
         };
         /** ErrorBody */
         ErrorBody: {
@@ -430,6 +497,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    done_done_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DoneResponse"];
+                };
+            };
+            /** @description Unexpected failure; nothing stored changed. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     health_health_get: {
         parameters: {
             query?: never;
@@ -472,7 +568,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Marked. */
+            /** @description Successful Response */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -481,8 +577,8 @@ export interface operations {
                     "application/json": components["schemas"]["Mark"];
                 };
             };
-            /** @description Unexpected failure; nothing stored changed. */
-            500: {
+            /** @description Refused: the request or file could not be used. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -490,8 +586,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Not implemented yet (BR5.2). */
-            501: {
+            /** @description No stored Result has that id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unexpected failure; nothing stored changed. */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -512,7 +617,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Undone. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -521,8 +626,8 @@ export interface operations {
                     "application/json": components["schemas"]["UndoResponse"];
                 };
             };
-            /** @description Unexpected failure; nothing stored changed. */
-            500: {
+            /** @description No coordinator mark has that id. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -530,8 +635,8 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description Not implemented yet (BR5.2). */
-            501: {
+            /** @description Unexpected failure; nothing stored changed. */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -552,7 +657,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The ledger. */
+            /** @description Successful Response */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -563,15 +668,6 @@ export interface operations {
             };
             /** @description Unexpected failure; nothing stored changed. */
             500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorBody"];
-                };
-            };
-            /** @description Not implemented yet (BR5.2). */
-            501: {
                 headers: {
                     [name: string]: unknown;
                 };
