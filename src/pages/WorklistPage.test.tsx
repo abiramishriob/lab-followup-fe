@@ -122,10 +122,10 @@ describe('WorklistPage', () => {
     );
   });
 
-  it('shows a band-less item as No band', async () => {
+  it('shows a band-less item as Needs review', async () => {
     stubList(jsonResponse(worklist([item({ band: null, value: '' })])));
     renderPage();
-    expect(await screen.findByTestId('band-chip')).toHaveTextContent('No band');
+    expect(await screen.findByTestId('band-chip')).toHaveTextContent('Needs review');
     expect(screen.getByTestId('row-value')).toHaveTextContent('—');
   });
 
