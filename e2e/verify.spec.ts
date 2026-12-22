@@ -20,14 +20,14 @@ async function expectTheAbnormalRowsFirst(page: Page) {
   const rows = page.getByTestId('worklist-row');
   await expect(rows).toHaveCount(5);
   for (const [index, expected] of EXPECTED_TOP_ROWS.entries()) {
-    const cells = rows.nth(index).getByRole('cell');
-    await expect(cells.nth(0)).toHaveText(expected.patientId);
-    await expect(cells.nth(2)).toHaveText(expected.testType);
-    await expect(cells.nth(3)).toHaveText(expected.value);
-    await expect(cells.nth(4)).toHaveText('Abnormal');
+    const row = rows.nth(index);
+    await expect(row.getByTestId('row-patient-id')).toHaveText(expected.patientId);
+    await expect(row.getByTestId('row-test')).toHaveText(expected.testType);
+    await expect(row.getByTestId('row-value')).toHaveText(expected.value);
+    await expect(row.getByTestId('band-chip')).toHaveText('Abnormal');
   }
   for (let index = EXPECTED_TOP_ROWS.length; index < 5; index++) {
-    await expect(rows.nth(index).getByRole('cell').nth(4)).toHaveText('Normal');
+    await expect(rows.nth(index).getByTestId('band-chip')).toHaveText('Normal');
   }
 }
 
@@ -46,4 +46,18 @@ test('loading the 5-row file lists its 2 Abnormal results first, also after a re
   // AC2.1.2: the list comes from the back end's storage, not the page.
   await page.reload();
   await expectTheAbnormalRowsFirst(page);
+});
+
+test('a row opens its item detail with Why this rank, and Back returns to the list', async ({
+  page,
+}) => {
+  await page.goto('/load');
+  await page.getByTestId('file-input').setInputFiles(FIXTURE);
+  await page.getByTestId('load-submit').click();
+  await page.waitForURL('**/worklist');
+  await page.getByTestId('worklist-row').first().getByRole('link').click();
+  await expect(page.getByTestId('score-parts')).toBeVisible();
+  await expect(page.getByTestId('detail-next-step')).not.toBeEmpty();
+  await page.getByTestId('back-to-worklist').click();
+  await expect(page.getByTestId('worklist-row')).toHaveCount(5);
 });

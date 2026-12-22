@@ -53,11 +53,14 @@ export function LoadPage({ doneDelayMs = DONE_DELAY_MS }: { doneDelayMs?: number
   return (
     <section aria-labelledby="load-heading">
       <h1 id="load-heading">Load results</h1>
-      <form onSubmit={send} className="load-form">
-        <label htmlFor="results-file">Choose a CSV results file</label>
+      <form onSubmit={send} className="card flex max-w-xl flex-col items-start gap-3">
+        <label htmlFor="results-file" className="font-medium text-blue-900">
+          Choose a CSV results file
+        </label>
         <input
           id="results-file"
           type="file"
+          className="field w-full file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-blue-700"
           accept=".csv,text/csv"
           data-testid="file-input"
           disabled={loading}
@@ -66,32 +69,39 @@ export function LoadPage({ doneDelayMs = DONE_DELAY_MS }: { doneDelayMs?: number
             setState({ kind: 'idle' });
           }}
         />
-        <button type="submit" data-testid="load-submit" disabled={!file || loading}>
+        <button type="submit" className="btn" data-testid="load-submit" disabled={!file || loading}>
           Load file
         </button>
       </form>
 
-      {loading && <p role="status">Loading…</p>}
+      {loading && (
+        <p role="status" className="mt-4 text-blue-700">
+          Loading…
+        </p>
+      )}
 
       {state.kind === 'done' && (
-        <dl className="load-report" role="status">
+        <dl
+          className="card mt-4 grid max-w-xl grid-cols-[max-content_1fr] gap-x-6 gap-y-1"
+          role="status"
+        >
           <dt>Rows read</dt>
-          <dd>{state.report.rows_read}</dd>
+          <dd className="font-semibold">{state.report.rows_read}</dd>
           <dt>Rows stored</dt>
-          <dd>{state.report.rows_stored}</dd>
+          <dd className="font-semibold">{state.report.rows_stored}</dd>
           <dt>Rows skipped</dt>
-          <dd>{state.report.rows_skipped}</dd>
+          <dd className="font-semibold">{state.report.rows_skipped}</dd>
         </dl>
       )}
 
       {(state.kind === 'refused' || state.kind === 'failed') && (
-        <p role="alert" className="message-error">
+        <p role="alert" className="message-error mt-4">
           {state.message}
         </p>
       )}
 
       {state.kind === 'idle' && (
-        <p>
+        <p className="mt-4">
           <Link to="/worklist">Go to the worklist</Link>
         </p>
       )}
