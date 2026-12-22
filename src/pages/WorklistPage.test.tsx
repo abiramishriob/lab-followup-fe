@@ -252,3 +252,20 @@ describe('WorklistPage', () => {
     expect(screen.getByTestId('retry')).toBeInTheDocument();
   });
 });
+
+describe('pagination', () => {
+  it('shows 10 rows a page with Previous and Next, ranks continuing across pages', async () => {
+    const items = Array.from({ length: 12 }, (_, i) =>
+      item({ result_id: `r${i}`, patient_id: `P${i}` }),
+    );
+    stubList(jsonResponse(worklist(items)));
+    renderPage();
+    await screen.findByTestId('worklist-list');
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(10);
+    expect(screen.getByTestId('page-status')).toHaveTextContent('Page 1 of 2');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(2);
+    expect(screen.getAllByTestId('row-patient-id')[0]).toHaveTextContent('P10');
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+  });
+});

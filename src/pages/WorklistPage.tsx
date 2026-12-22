@@ -7,6 +7,7 @@ export const NOTHING_LOADED_MESSAGE = 'No results loaded yet.';
 export const NOTHING_OPEN_MESSAGE = 'Nothing open. Every item is marked.';
 
 const ALL_CLINICIANS = 'All';
+export const PAGE_SIZE = 10;
 
 function valueText(item: WorklistItem): string {
   if (!item.value) return '—';
@@ -79,6 +80,7 @@ export function WorklistPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [clinician, setClinician] = useState(ALL_CLINICIANS);
+  const [page, setPage] = useState(1);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -110,6 +112,10 @@ export function WorklistPage() {
       ? items
       : items.filter((item) => item.ordering_clinician === clinician);
   }, [list, clinician]);
+
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
+  const current = Math.min(page, pageCount);
+  const pageItems = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   return (
     <section aria-labelledby="worklist-heading">
@@ -168,7 +174,10 @@ export function WorklistPage() {
               <select
                 className="field"
                 value={clinician}
-                onChange={(event) => setClinician(event.target.value)}
+                onChange={(event) => {
+                  setClinician(event.target.value);
+                  setPage(1);
+                }}
                 data-testid="clinician-filter"
               >
                 <option value={ALL_CLINICIANS}>All clinicians</option>
@@ -189,18 +198,21 @@ export function WorklistPage() {
               <button
                 type="button"
                 className="btn-secondary"
-                onClick={() => setClinician(ALL_CLINICIANS)}
+                onClick={() => {
+                  setClinician(ALL_CLINICIANS);
+                  setPage(1);
+                }}
               >
                 Show all clinicians
               </button>
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border border-blue-100 shadow-sm">
+            <div className="max-h-[60vh] overflow-auto rounded-lg border border-blue-100 shadow-sm">
               <table
                 className="w-full min-w-[56rem] border-collapse text-sm"
                 data-testid="worklist-list"
               >
-                <thead className="bg-blue-600 text-white">
+                <thead className="sticky top-0 z-10 bg-blue-600 text-white">
                   <tr>
                     <th className={TH}>#</th>
                     <th className={TH}>Patient</th>
@@ -215,12 +227,40 @@ export function WorklistPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-blue-100">
-                  {shown.map((item, index) => (
-                    <Row key={item.result_id} item={item} rank={index + 1} />
+                  {pageItems.map((item, index) => (
+                    <Row
+                      key={item.result_id}
+                      item={item}
+                      rank={(current - 1) * PAGE_SIZE + index + 1}
+                    />
                   ))}
                 </tbody>
               </table>
             </div>
+          )}
+
+          {pageCount > 1 && (
+            <nav aria-label="Pages" className="mt-3 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                className="btn-secondary disabled:opacity-50"
+                disabled={current === 1}
+                onClick={() => setPage(current - 1)}
+              >
+                Previous
+              </button>
+              <span className="text-sm text-slate-600" data-testid="page-status">
+                {`Page ${current} of ${pageCount}`}
+              </span>
+              <button
+                type="button"
+                className="btn-secondary disabled:opacity-50"
+                disabled={current === pageCount}
+                onClick={() => setPage(current + 1)}
+              >
+                Next
+              </button>
+            </nav>
           )}
         </>
       )}
