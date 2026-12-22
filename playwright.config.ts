@@ -13,8 +13,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const LOG_DIR = join(ROOT, 'e2e-logs');
-const BACKEND_PORT = 8000;
-const FRONTEND_PORT = 5173;
+// Defaults are the dev ports; set E2E_BACKEND_PORT and E2E_FRONTEND_PORT to run
+// beside a dev server already using them (together with CI=1).
+const BACKEND_PORT = Number(process.env.E2E_BACKEND_PORT ?? 8000);
+const FRONTEND_PORT = Number(process.env.E2E_FRONTEND_PORT ?? 5173);
 const API_BASE_URL = `http://localhost:${BACKEND_PORT}`;
 const APP_URL = `http://localhost:${FRONTEND_PORT}`;
 
@@ -60,7 +62,7 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      command: `npm run dev -- --port ${FRONTEND_PORT} --strictPort`,
+      command: `npm run dev -- --port ${FRONTEND_PORT} --strictPort${process.env.E2E_FRONTEND_PORT ? ' --bypass-lock' : ''}`,
       url: APP_URL,
       timeout: 60_000,
       reuseExistingServer: !process.env.CI,
