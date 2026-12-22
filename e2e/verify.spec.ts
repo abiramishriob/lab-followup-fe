@@ -16,6 +16,15 @@ const EXPECTED_TOP_ROWS = [
   { patientId: 'SYN-0001', testType: 'Haemoglobin', value: '8.9 g/dL' },
 ];
 
+/** Chooses the fixture and Clear existing, confirms the dialog, and waits for the summary. */
+async function loadFixture(page: Page) {
+  await page.getByTestId('file-input').setInputFiles(FIXTURE);
+  await page.getByTestId('mode-clear').check();
+  await page.getByTestId('load-submit').click();
+  await page.getByTestId('clear-confirm').click();
+  await expect(page.getByTestId('load-summary')).toBeVisible();
+}
+
 async function expectTheAbnormalRowsFirst(page: Page) {
   const rows = page.getByTestId('worklist-row');
   await expect(rows).toHaveCount(5);
@@ -36,10 +45,9 @@ test('loading the 5-row file lists its 2 Abnormal results first, also after a re
 }) => {
   await page.goto('/load');
   await expect(page.getByText('Synthetic data — not real patients')).toBeVisible();
-  await page.getByTestId('file-input').setInputFiles(FIXTURE);
-  await page.getByTestId('load-submit').click();
-
+  await loadFixture(page);
   await expect(page.getByText('Rows read')).toBeVisible();
+  await page.getByTestId('go-to-worklist').click();
   await page.waitForURL('**/worklist');
   await expectTheAbnormalRowsFirst(page);
 
@@ -52,8 +60,8 @@ test('a row opens its item detail with Why this rank, and Back returns to the li
   page,
 }) => {
   await page.goto('/load');
-  await page.getByTestId('file-input').setInputFiles(FIXTURE);
-  await page.getByTestId('load-submit').click();
+  await loadFixture(page);
+  await page.getByTestId('go-to-worklist').click();
   await page.waitForURL('**/worklist');
   await page.getByTestId('worklist-row').first().getByRole('link').click();
   await expect(page.getByTestId('score-parts')).toBeVisible();
@@ -66,8 +74,8 @@ test('marking a row Booked moves it to Done, and Undo brings it back (US4.1, FR1
   page,
 }) => {
   await page.goto('/load');
-  await page.getByTestId('file-input').setInputFiles(FIXTURE);
-  await page.getByTestId('load-submit').click();
+  await loadFixture(page);
+  await page.getByTestId('go-to-worklist').click();
   await page.waitForURL('**/worklist');
   await expect(page.getByTestId('worklist-row')).toHaveCount(5);
 

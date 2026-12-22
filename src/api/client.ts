@@ -106,14 +106,16 @@ async function request<T>(
   }
 }
 
+export type LoadMode = 'add_on_top' | 'clear_existing';
+
 /**
- * POST /results/load with the chosen CSV file (WF1). Until U5 adds the
- * Clear existing / Add on top choice, every load replaces everything, as in U1.
+ * POST /results/load with the chosen CSV file (WF1) and the chosen mode:
+ * `add_on_top` keeps marks and ledgers, `clear_existing` replaces everything.
  */
-export function loadResults(file: File): Promise<ApiResult<LoadReport>> {
+export function loadResults(file: File, mode: LoadMode): Promise<ApiResult<LoadReport>> {
   const form = new FormData();
   form.append('file', file);
-  form.append('mode', 'clear_existing');
+  form.append('mode', mode);
   return request<LoadReport>('/results/load', { method: 'POST', body: form }, LOAD_TIMEOUT_MS);
 }
 
