@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { getResult, type WorklistItem } from '../api/client';
 import { BandChip, overdueText } from '../components/BandChip';
+import { MarkButtons } from '../components/MarkButtons';
 
 export const ITEM_NOT_LOADED_MESSAGE = 'This item could not be loaded.';
 const NOT_RECORDED = 'Not recorded';
@@ -25,6 +26,8 @@ function Field({ label, value }: { label: string; value: string | null | undefin
  */
 export function ItemDetailPage() {
   const { resultId = '' } = useParams();
+  const navigate = useNavigate();
+  const [reloads, setReloads] = useState(0);
   const [item, setItem] = useState<WorklistItem | null>(null);
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -32,7 +35,6 @@ export function ItemDetailPage() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      setLoading(true);
       const result = await getResult(resultId);
       if (cancelled) return;
       if (result.ok) {
@@ -47,7 +49,7 @@ export function ItemDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [resultId]);
+  }, [resultId, reloads]);
 
   return (
     <section aria-labelledby="detail-heading">
@@ -111,6 +113,20 @@ export function ItemDetailPage() {
               <span data-testid="score-total">{item.score}</span>
             </li>
           </ul>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <MarkButtons
+              resultId={item.result_id}
+              patientId={item.patient_id}
+              onChanged={(closing) => (closing ? navigate('/worklist') : setReloads((n) => n + 1))}
+            />
+            <Link
+              to={`/patients/${encodeURIComponent(item.patient_id)}/ledger`}
+              data-testid="view-ledger"
+            >
+              View patient ledger
+            </Link>
+          </div>
         </>
       )}
     </section>
