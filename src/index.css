@@ -11,6 +11,10 @@
     overflow-wrap: anywhere;
   }
 
+  table {
+    overflow-wrap: normal;
+  }
+
   h1 {
     @apply mb-4 text-2xl font-semibold text-blue-900;
   }

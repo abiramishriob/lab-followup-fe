@@ -21,7 +21,7 @@ function Row({ item, rank }: { item: WorklistItem; rank: number }) {
     >
       <td className="px-3 py-3 font-semibold text-blue-700">{rank}</td>
       <td className="px-3 py-3" data-file-value>
-        <div className="font-medium" data-testid="row-patient-id">
+        <div className="whitespace-nowrap font-medium" data-testid="row-patient-id">
           {item.patient_id}
         </div>
         <div className="text-slate-500" data-testid="row-patient-name">
@@ -42,7 +42,7 @@ function Row({ item, rank }: { item: WorklistItem; rank: number }) {
       <td className="hidden px-3 py-3 md:table-cell" data-file-value data-testid="row-value">
         {valueText(item)}
       </td>
-      <td className="px-3 py-3">
+      <td className="whitespace-nowrap px-3 py-3">
         <BandChip band={item.band} />
       </td>
       <td className="px-3 py-3" data-file-value>
@@ -51,16 +51,21 @@ function Row({ item, rank }: { item: WorklistItem; rank: number }) {
       <td className="hidden px-3 py-3 font-medium text-blue-800 lg:table-cell" data-file-value>
         {item.next_step}
       </td>
-      <td className="hidden px-3 py-3 text-slate-600 md:table-cell" data-file-value>
+      <td
+        className="hidden whitespace-nowrap px-3 py-3 text-slate-600 md:table-cell"
+        data-file-value
+      >
         {item.ordering_clinician ?? ''}
       </td>
-      <td className="px-3 py-3 text-slate-600">{overdueText(item.days_overdue)}</td>
-      <td className="px-3 py-3 text-right font-semibold text-blue-900">{`score ${item.score}`}</td>
+      <td className="whitespace-nowrap px-3 py-3 text-slate-600">
+        {overdueText(item.days_overdue)}
+      </td>
+      <td className="whitespace-nowrap px-3 py-3 text-right font-semibold text-blue-900">{`score ${item.score}`}</td>
     </tr>
   );
 }
 
-const TH = 'px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide';
+const TH = 'whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide';
 
 /**
  * S1, Open tab (U6): every open item in the back end's order (BR15.1), with
@@ -192,7 +197,7 @@ export function WorklistPage() {
           ) : (
             <div className="overflow-x-auto rounded-lg border border-blue-100 shadow-sm">
               <table
-                className="w-full min-w-[34rem] border-collapse text-sm"
+                className="w-full min-w-[56rem] border-collapse text-sm"
                 data-testid="worklist-list"
               >
                 <thead className="bg-blue-600 text-white">
