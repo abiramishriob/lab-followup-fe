@@ -45,12 +45,16 @@ export function MarkButtons({
   }
 
   return (
-    <div className="flex flex-wrap gap-1" role="group" aria-label={`Mark ${patientId}`}>
+    <div
+      className="grid min-w-[11rem] grid-cols-2 gap-1"
+      role="group"
+      aria-label={`Mark ${patientId}`}
+    >
       {MARKS.map((value) => (
         <button
           key={value}
           type="button"
-          className="btn-secondary !px-2 !py-1 text-xs"
+          className="btn-secondary justify-center !px-1.5 !py-1 text-xs leading-tight"
           disabled={busy}
           data-testid={`mark-${value.toLowerCase().replace(/ /g, '-')}`}
           onClick={() => void mark(value)}
