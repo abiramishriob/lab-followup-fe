@@ -24,16 +24,18 @@ flowchart LR
   CF1 --> S3[(S3: front end build)]
   CF2 -->|HTTP, CloudFront only| EC2[EC2 t4g.micro: back end in Docker]
   EC2 --- EBS[(EBS: SQLite file)]
+  EC2 -->|original upload| S3F[(S3: uploaded files)]
   EC2 -->|logs| CW[CloudWatch Logs]
   GH[GitHub Actions, OIDC] -->|push image| ECR[(ECR)]
   GH -->|run command| SSM[SSM] --> EC2
   GH -->|sync and invalidate| S3
 ```
 
-Text version: the browser reaches two CloudFront addresses over HTTPS. One serves the static front end from a private S3 bucket. The other forwards API calls to a single EC2 instance running the back end in Docker, with its SQLite file on a separate encrypted EBS volume. GitHub Actions deploys both through OIDC roles.
+Text version: the browser reaches two CloudFront addresses over HTTPS. One serves the static front end from a private S3 bucket. The other forwards API calls to a single EC2 instance running the back end in Docker, with its SQLite file on a separate encrypted EBS volume. Each uploaded result file is also kept in a second private S3 bucket. GitHub Actions deploys both through OIDC roles.
 
 - **Front end:** private S3 bucket behind CloudFront (origin access control), HTTPS redirect, TLS 1.2 minimum, unknown paths return `index.html` so deep links such as `/worklist` work.
 - **Back end:** Docker container on one EC2 `t4g.micro`, started with `--workers 1`. SQLite lives on a separate encrypted gp3 volume mounted at `/data`, kept (snapshotted) if the stack is deleted.
+- **Uploaded files (S3):** a second private, encrypted bucket with public access blocked, versioning on. The back end saves each uploaded CSV there under a generated key (date and upload id) after it is parsed, and the key is stored with the load record. The instance role may only put and get in this bucket, no keys. This is a small back end change (a `boto3` upload, off when no bucket is configured so local runs and tests are unchanged), done as its own PR. The bucket is kept if the stack is deleted.
 - **HTTPS for the API:** a second CloudFront distribution in front of the instance, using its free `*.cloudfront.net` certificate. No domain name is needed. Caching is off, all methods and the multipart upload are forwarded.
 - **Network:** the instance security group allows port 80 only from the CloudFront origin-facing prefix list. No SSH. Access for operators is SSM Session Manager. IMDSv2 required.
 - **Config, not secrets:** an SSM parameter holds the allowed origin (the front end address) and the API address. The front end is built with `VITE_API_BASE_URL` set to the API address.
@@ -77,20 +79,21 @@ Text version: the browser reaches two CloudFront addresses over HTTPS. One serve
 
 - OIDC only. Each role trusts exactly one repository and the `main` branch (and the `demo` GitHub environment). No access keys are stored anywhere.
 - Back end role: push to one ECR repo, run commands on this one instance, read this stack's parameters. Front end role: write to one bucket, invalidate one distribution, read two parameters. Nothing else.
-- S3 bucket blocks all public access. EBS and S3 are encrypted. ECR scans on push.
+- Both S3 buckets block all public access. EBS and S3 are encrypted. ECR scans on push.
 - The one leg that is not HTTPS is CloudFront to the instance inside AWS, limited to CloudFront by the security group. Moving it to HTTPS needs a domain and certificate (the ALB option above).
 - No patient data beyond synthetic data (NFR4). CloudWatch logs carry patient IDs only, as the back end already does.
 
 ## 7. Cost (estimate, check before creating)
 
-About $10 to $13 a month while running: EC2 `t4g.micro` about $6, public IPv4 about $3.7, EBS about $1, CloudWatch Logs, ECR and S3 pennies, CloudFront within the free tier at demo traffic. Deleting the stack stops it. These figures come from public list prices as I know them, not from a live quote.
+About $10 to $13 a month while running: EC2 `t4g.micro` about $6, public IPv4 about $3.7, EBS about $1, CloudWatch Logs, ECR and the two S3 buckets pennies, CloudFront within the free tier at demo traffic. Deleting the stack stops it. These figures come from public list prices as I know them, not from a live quote.
 
 ## 8. Work, as separate PRs
 
 1. **This design** (front end repo, docs only).
-2. **Back end repo:** `infra/demo.yaml`, a `Dockerfile`, the deploy workflow, the rollback runbook. Nothing deployed.
-3. **Front end repo:** deploy workflow and runbook.
-4. **Bootstrap and first deploy:** only after your go-ahead (section 9). Then rehearse rollback.
+2. **Back end repo, uploads to S3:** save the original file to the bucket when `RESULTLOOP_UPLOAD_BUCKET` is set, with tests (bucket mocked). No AWS call.
+3. **Back end repo:** `infra/demo.yaml`, a `Dockerfile`, the deploy workflow, the rollback runbook. Nothing deployed.
+4. **Front end repo:** deploy workflow and runbook.
+5. **Bootstrap and first deploy:** only after your go-ahead (section 9). Then rehearse rollback.
 
 ## 9. What I need from you
 
