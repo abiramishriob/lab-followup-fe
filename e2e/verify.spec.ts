@@ -79,7 +79,9 @@ test('marking a row Contacted moves it to Done, and Undo brings it back (US4.1, 
   await page.waitForURL('**/worklist');
   await expect(page.getByTestId('worklist-row')).toHaveCount(5);
 
-  await page.getByTestId('worklist-row').first().getByTestId('mark-contacted').click();
+  const firstRow = page.getByTestId('worklist-row').first();
+  await firstRow.getByTestId('mark-menu').click();
+  await firstRow.getByTestId('mark-contacted').click();
   await expect(page.getByTestId('snackbar')).toContainText('Marked Contacted');
   await expect(page.getByTestId('worklist-row')).toHaveCount(4);
 

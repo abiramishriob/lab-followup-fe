@@ -41,3 +41,22 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+test('the worklist page does not scroll; only its list scrolls, and only up and down', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 500 });
+  await page.goto('/worklist');
+  await expect(page.getByTestId('worklist-row')).toHaveCount(5);
+  const sizes = await page.evaluate(() => {
+    const list = document.querySelector('[data-testid="worklist-scroll"]')!;
+    return {
+      page: [document.documentElement.scrollHeight, document.documentElement.clientHeight],
+      listY: [list.scrollHeight, list.clientHeight],
+      listX: [list.scrollWidth, list.clientWidth],
+    };
+  });
+  expect(sizes.page[0], 'page height').toBeLessThanOrEqual(sizes.page[1]!);
+  expect(sizes.listY[0], 'list scrolls vertically').toBeGreaterThan(sizes.listY[1]!);
+  expect(sizes.listX[0], 'list never scrolls sideways').toBeLessThanOrEqual(sizes.listX[1]!);
+});

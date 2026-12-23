@@ -65,8 +65,11 @@ const ALLOWED_TEXT = new Set([
   'Borderline',
   'not overdue',
   '1 day overdue',
-  'score 15',
-  'score 7',
+  'Test and result',
+  '→',
+  'score',
+  '15',
+  '7',
   UNREACHABLE_MESSAGE,
   TIMEOUT_MESSAGE,
 ]);
@@ -110,20 +113,22 @@ describe('WorklistPage', () => {
     expect(within(first).getByTestId('row-test')).toHaveTextContent('Potassium');
     expect(within(first).getByTestId('row-value')).toHaveTextContent('6.1 mmol/L');
     expect(within(first).getByTestId('band-chip')).toHaveTextContent('Abnormal');
-    expect(within(first).getByText('score 15')).toBeInTheDocument();
+    expect(within(first).getByTestId('row-score')).toHaveTextContent('score 15');
     expect(within(first).getByText('1 day overdue')).toBeInTheDocument();
-    expect(within(first).getByText('Synthetic Lab (lab range: 3.5-5.1)')).toBeInTheDocument();
+    expect(first).toHaveTextContent('Synthetic Lab (lab range: 3.5-5.1)');
     expect(within(first).getByText('Ask clinician')).toBeInTheDocument();
     expect(within(second).getByTestId('row-patient-id')).toHaveTextContent('SYN-0001');
     expect(within(second).getByText('not overdue')).toBeInTheDocument();
     expect(screen.getByTestId('open-count')).toHaveTextContent('Open 2');
   });
 
-  it('links each row to its detail screen', async () => {
+  it('links each row to its detail screen through the row end, not the test name', async () => {
     stubList(jsonResponse(TWO_ITEMS));
     renderPage();
     await screen.findByTestId('worklist-list');
-    expect(screen.getByRole('link', { name: 'Potassium' })).toHaveAttribute(
+    const [first] = screen.getAllByTestId('worklist-row');
+    expect(within(first!).getByTestId('row-test').closest('a')).toBeNull();
+    expect(within(first!).getByRole('link', { name: /^Open Potassium for / })).toHaveAttribute(
       'href',
       '/worklist/r-2',
     );

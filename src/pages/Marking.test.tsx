@@ -64,11 +64,18 @@ function renderAt(path: string) {
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/worklist" element={<WorklistPage />} />
+          <Route path="/worklist/:resultId" element={<p>detail page</p>} />
           <Route path="/patients/:patientId/ledger" element={<LedgerPage />} />
         </Routes>
       </MemoryRouter>
     </SnackbarProvider>,
   );
+}
+
+/** Opens the row's Mark menu and picks a mark. */
+async function chooseMark(testId: string) {
+  fireEvent.click(await screen.findByTestId('mark-menu'));
+  fireEvent.click(screen.getByTestId(testId));
 }
 
 const ONE = worklist([
@@ -89,7 +96,7 @@ describe('marking from the worklist', () => {
   it('sends the mark, refreshes the list and offers Undo', async () => {
     const calls = stubApi({ worklists: [ONE, worklist([], 1)], done: [] });
     renderAt('/worklist');
-    fireEvent.click(await screen.findByTestId('mark-booked'));
+    await chooseMark('mark-booked');
     expect(await screen.findByTestId('snackbar')).toHaveTextContent('Marked Booked');
     const post = calls.find((c) => c.method === 'POST');
     expect(JSON.parse(post?.body ?? '{}')).toEqual({ result_id: 'r-1', mark: 'Booked' });
@@ -105,7 +112,7 @@ describe('marking from the worklist', () => {
   it('names the patient for No response and keeps the row', async () => {
     stubApi({ worklists: [ONE] });
     renderAt('/worklist');
-    fireEvent.click(await screen.findByTestId('mark-no-response'));
+    await chooseMark('mark-no-response');
     expect(await screen.findByTestId('snackbar')).toHaveTextContent(
       'No response recorded for SYN-0001',
     );
@@ -116,7 +123,7 @@ describe('marking from the worklist', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     stubApi({ worklists: [ONE], markStatus: 500 });
     renderAt('/worklist');
-    fireEvent.click(await screen.findByTestId('mark-booked'));
+    await chooseMark('mark-booked');
     expect(await screen.findByTestId('snackbar')).toHaveTextContent(NOT_SAVED_MESSAGE);
     expect(screen.queryByTestId('snackbar-undo')).not.toBeInTheDocument();
     expect(screen.getAllByTestId('worklist-row')).toHaveLength(1);
@@ -186,7 +193,73 @@ describe('patient ledger', () => {
   });
 });
 
+describe('the Mark menu', () => {
+  it('opens the item when the row is clicked, but not when Mark is', async () => {
+    stubApi({ worklists: [ONE] });
+    renderAt('/worklist');
+    const row = await screen.findByTestId('worklist-row');
+    fireEvent.click(within(row).getByTestId('mark-menu'));
+    expect(screen.queryByText('detail page')).not.toBeInTheDocument();
+    fireEvent.click(within(row).getByTestId('row-patient-name'));
+    expect(await screen.findByText('detail page')).toBeInTheDocument();
+  });
+
+  it('lists the marks for the next step with what each does, suggested first', async () => {
+    stubApi({ worklists: [ONE] });
+    renderAt('/worklist');
+    const trigger = await screen.findByTestId('mark-menu');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    const items = within(screen.getByRole('menu')).getAllByRole('menuitem');
+    expect(items.map((i) => i.firstChild?.textContent)).toEqual([
+      'Contacted',
+      'Booked',
+      'No response',
+    ]);
+    expect(items[2]).toHaveTextContent('stays open');
+    expect(items[0]).toHaveFocus();
+  });
+
+  it('moves with the arrow keys and closes on Escape', async () => {
+    stubApi({ worklists: [ONE] });
+    renderAt('/worklist');
+    const trigger = await screen.findByTestId('mark-menu');
+    fireEvent.click(trigger);
+    const menu = screen.getByRole('menu');
+    const items = within(menu).getAllByRole('menuitem');
+    fireEvent.keyDown(menu, { key: 'ArrowUp' });
+    expect(items[2]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'ArrowDown' });
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it('closes on Tab and on an outside click', async () => {
+    stubApi({ worklists: [ONE] });
+    renderAt('/worklist');
+    fireEvent.click(await screen.findByTestId('mark-menu'));
+    fireEvent.keyDown(screen.getByRole('menu'), { key: 'Tab' });
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('mark-menu'));
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+});
+
 describe('marks follow the next step', () => {
+  it('puts the suggested mark first', async () => {
+    const { orderedMarksFor } = await import('../components/MarkButtons');
+    expect(orderedMarksFor('Call patient to rebook')).toEqual([
+      'Booked',
+      'Contacted',
+      'No response',
+    ]);
+    expect(orderedMarksFor('Something new')).toHaveLength(4);
+  });
+
   it('offers only the marks that fit each next step', async () => {
     const { marksFor } = await import('../components/MarkButtons');
     expect(marksFor('Ask clinician')).toEqual(['Contacted']);

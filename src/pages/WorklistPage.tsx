@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   getDone,
   getWorklist,
@@ -9,7 +9,7 @@ import {
   type WorklistResponse,
 } from '../api/client';
 import { BandChip, overdueText } from '../components/BandChip';
-import { MarkButtons } from '../components/MarkButtons';
+import { MarkMenu } from '../components/MarkButtons';
 import { Select } from '../components/Select';
 import { NOT_SAVED_MESSAGE, useSnackbar } from '../components/Snackbar';
 import { formatWhen } from '../lib/format';
@@ -26,71 +26,220 @@ function valueText(item: WorklistItem): string {
   return item.unit ? `${item.value} ${item.unit}` : item.value;
 }
 
-function Row({
-  item,
-  rank,
-  onChanged,
-}: {
+/** True below 640px, where each worklist row becomes a card (no sideways scroll). */
+function useIsPhone(): boolean {
+  const query = '(max-width: 639px)';
+  const [isPhone, setIsPhone] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia?.(query).matches === true,
+  );
+  useEffect(() => {
+    const list = window.matchMedia?.(query);
+    if (!list) return;
+    const onChange = () => setIsPhone(list.matches);
+    list.addEventListener('change', onChange);
+    return () => list.removeEventListener('change', onChange);
+  }, []);
+  return isPhone;
+}
+
+function detailPath(item: WorklistItem): string {
+  return `/worklist/${encodeURIComponent(item.result_id)}`;
+}
+
+/** Opens the item on a click anywhere in the row, except on its links, buttons and menu. */
+function useOpenOnClick(item: WorklistItem) {
+  const navigate = useNavigate();
+  return (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest('a, button, [role="menu"]')) return;
+    navigate(detailPath(item));
+  };
+}
+
+function ChevronRight({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className={className}>
+      <path
+        fillRule="evenodd"
+        d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.17 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z"
+        clipRule="evenodd"
+      />
+    </svg>
+  );
+}
+
+function ScorePill({ score }: { score: number }) {
+  return (
+    <span className={`score-pill ${score === 0 ? 'score-pill-zero' : ''}`} data-testid="row-score">
+      <span className="sr-only">score </span>
+      {score}
+    </span>
+  );
+}
+
+function NextStep({ step }: { step: string }) {
+  return (
+    <div className="mt-1 flex gap-1 text-sm font-semibold text-blue-800">
+      <span aria-hidden="true">→</span>
+      <span data-file-value>{step}</span>
+    </div>
+  );
+}
+
+/** The test name, highlighted; the row itself opens the item. */
+function TestName({ item }: { item: WorklistItem }) {
+  return (
+    <span className="test-link" data-file-value data-testid="row-test">
+      {item.test_type}
+    </span>
+  );
+}
+
+/** The › at the row's end: the keyboard way into the item. */
+function OpenLink({ item, className }: { item: WorklistItem; className: string }) {
+  return (
+    <Link
+      to={detailPath(item)}
+      aria-label={`Open ${item.test_type} for ${item.patient_id}`}
+      className="inline-flex rounded-md focus-visible:outline-2 focus-visible:outline-blue-600"
+      data-testid="row-open"
+    >
+      <ChevronRight className={className} />
+    </Link>
+  );
+}
+
+function LabLine({ item }: { item: WorklistItem }) {
+  if (!item.lab && !item.lab_range) return null;
+  return (
+    <div className="mt-0.5 text-xs text-slate-500" data-file-value>
+      {item.lab ?? ''}
+      {item.lab_range && (
+        <span className="whitespace-nowrap">{` (lab range: ${item.lab_range})`}</span>
+      )}
+    </div>
+  );
+}
+
+function overdueClass(item: WorklistItem): string {
+  return item.days_overdue ? 'font-medium text-red-700' : 'text-slate-500';
+}
+
+interface RowProps {
   item: WorklistItem;
   rank: number;
   onChanged: () => void;
-}) {
+}
+
+/** One worklist row (S1): the whole row opens the item; Mark opens a menu. */
+function Row({ item, rank, onChanged }: RowProps) {
+  const open = useOpenOnClick(item);
   return (
     <tr
-      className="align-top odd:bg-white even:bg-blue-50/40 hover:bg-blue-50"
+      className="group cursor-pointer align-top transition-colors hover:bg-blue-50/70"
       data-testid="worklist-row"
+      onClick={open}
     >
-      <td className="py-3 pr-2 pl-5 font-semibold text-blue-700">{rank}</td>
-      <td className="px-2 py-3" data-file-value>
-        <div className="whitespace-nowrap font-medium" data-testid="row-patient-id">
+      <td className="py-3.5 pr-2 pl-5 font-semibold text-blue-700">{rank}</td>
+      <td className="px-2 py-3.5" data-file-value>
+        <div className="font-medium" data-testid="row-patient-id">
           {item.patient_id}
         </div>
         <div className="text-slate-500" data-testid="row-patient-name">
           {item.patient_name ?? ''}
         </div>
       </td>
-      <td className="px-2 py-3" data-file-value>
-        <Link to={`/worklist/${encodeURIComponent(item.result_id)}`} className="font-semibold">
-          <span data-testid="row-test">{item.test_type}</span>
-        </Link>
-        {(item.lab || item.lab_range) && (
-          <div className="text-xs text-slate-500">
-            {item.lab ?? ''}
-            {item.lab_range ? ` (lab range: ${item.lab_range})` : ''}
-          </div>
-        )}
+      <td className="px-2 py-3.5">
+        <TestName item={item} />
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className="font-medium" data-file-value data-testid="row-value">
+            {valueText(item)}
+          </span>
+          <BandChip band={item.band} />
+        </div>
+        <LabLine item={item} />
       </td>
-      <td className="hidden px-2 py-3 md:table-cell" data-file-value data-testid="row-value">
-        {valueText(item)}
+      <td className="px-2 py-3.5">
+        <div className="text-slate-700" data-file-value>
+          {item.reason}
+        </div>
+        <NextStep step={item.next_step} />
       </td>
-      <td className="whitespace-nowrap px-2 py-3">
-        <BandChip band={item.band} />
+      <td className="px-2 py-3.5">
+        <div className={overdueClass(item)}>{overdueText(item.days_overdue)}</div>
+        <div className="text-xs text-slate-500" data-file-value>
+          {item.ordering_clinician ?? ''}
+        </div>
       </td>
-      <td className="px-2 py-3" data-file-value>
-        {item.reason}
+      <td className="px-2 py-3.5">
+        <ScorePill score={item.score} />
       </td>
-      <td className="hidden px-2 py-3 font-medium text-blue-800 lg:table-cell" data-file-value>
-        {item.next_step}
-      </td>
-      <td
-        className="hidden whitespace-nowrap px-2 py-3 text-slate-600 md:table-cell"
-        data-file-value
-      >
-        {item.ordering_clinician ?? ''}
-      </td>
-      <td className="whitespace-nowrap px-2 py-3 text-slate-600">
-        {overdueText(item.days_overdue)}
-      </td>
-      <td className="whitespace-nowrap px-2 py-3 font-semibold text-blue-900">{`score ${item.score}`}</td>
-      <td className="py-3 pr-5 pl-2">
-        <MarkButtons
+      <td className="px-2 py-3.5">
+        <MarkMenu
           resultId={item.result_id}
           patientId={item.patient_id}
           nextStep={item.next_step}
           onChanged={onChanged}
         />
       </td>
+      <td className="py-3.5 pr-4">
+        <OpenLink
+          item={item}
+          className="row-go group-hover:translate-x-0.5 group-hover:text-blue-700"
+        />
+      </td>
     </tr>
+  );
+}
+
+/** The same row as a card, below 640px. */
+function RowCard({ item, rank, onChanged }: RowProps) {
+  const open = useOpenOnClick(item);
+  return (
+    <li
+      className="group cursor-pointer rounded-lg border border-blue-100 bg-white p-4 shadow-sm transition-colors hover:bg-blue-50/70"
+      data-testid="worklist-row"
+      onClick={open}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div data-file-value>
+          <div className="text-xs font-semibold text-blue-700">
+            {`#${rank} · `}
+            <span data-testid="row-patient-id">{item.patient_id}</span>
+          </div>
+          <div className="font-medium" data-testid="row-patient-name">
+            {item.patient_name ?? ''}
+          </div>
+        </div>
+        <ScorePill score={item.score} />
+      </div>
+      <div className="mt-3 flex items-center gap-1">
+        <TestName item={item} />
+        <OpenLink item={item} className="size-4 text-blue-700" />
+      </div>
+      <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium" data-file-value data-testid="row-value">
+          {valueText(item)}
+        </span>
+        <BandChip band={item.band} />
+        <span className={overdueClass(item)}>{overdueText(item.days_overdue)}</span>
+      </div>
+      <LabLine item={item} />
+      <div className="mt-2 text-sm text-slate-700" data-file-value>
+        {item.reason}
+      </div>
+      <NextStep step={item.next_step} />
+      <div className="mt-3 flex items-center justify-between gap-3 border-t border-blue-100 pt-3">
+        <span className="text-xs text-slate-500" data-file-value>
+          {item.ordering_clinician ?? ''}
+        </span>
+        <MarkMenu
+          resultId={item.result_id}
+          patientId={item.patient_id}
+          nextStep={item.next_step}
+          onChanged={onChanged}
+        />
+      </div>
+    </li>
   );
 }
 
@@ -239,6 +388,7 @@ export function WorklistPage() {
   const [page, setPage] = useState(1);
   const [params, setParams] = useSearchParams();
   const snackbar = useSnackbar();
+  const isPhone = useIsPhone();
   const tab = params.get('tab') === 'done' ? 'done' : 'open';
 
   const refresh = useCallback(async (quiet = false) => {
@@ -320,8 +470,8 @@ export function WorklistPage() {
   ];
 
   return (
-    <section aria-labelledby="worklist-heading">
-      <div className="rounded-lg border border-blue-100 bg-white shadow-sm">
+    <section aria-labelledby="worklist-heading" className="flex min-h-0 flex-1 flex-col">
+      <div className="flex max-h-full min-h-0 flex-col rounded-lg border border-blue-100 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
           <h1 id="worklist-heading" className="!mb-0">
             Worklist
@@ -420,59 +570,84 @@ export function WorklistPage() {
                   </button>
                 </div>
 
-                {tab === 'open' && openCount === 0 && (
-                  <p className="flex flex-wrap items-center gap-3 px-5 py-6">
-                    {NOTHING_OPEN_MESSAGE}{' '}
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={() => chooseTab('done')}
-                    >
-                      See Done
-                    </button>
-                  </p>
-                )}
-                {tab === 'done' && doneCount === 0 && (
-                  <p className="px-5 py-6">{NOTHING_DONE_MESSAGE}</p>
-                )}
+                <div
+                  className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+                  data-testid="worklist-scroll"
+                >
+                  {tab === 'open' && openCount === 0 && (
+                    <p className="flex flex-wrap items-center gap-3 px-5 py-6">
+                      {NOTHING_OPEN_MESSAGE}{' '}
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => chooseTab('done')}
+                      >
+                        See Done
+                      </button>
+                    </p>
+                  )}
+                  {tab === 'done' && doneCount === 0 && (
+                    <p className="px-5 py-6">{NOTHING_DONE_MESSAGE}</p>
+                  )}
 
-                {shown.length === 0 && (tab === 'open' ? openCount : doneCount) > 0 && (
-                  <p className="flex flex-wrap items-center gap-1 px-5 py-6">
-                    <span>{`No ${tab} items for `}</span>
-                    <span data-file-value>{clinician}</span>
-                    <span>. </span>
-                    <button
-                      type="button"
-                      className="btn-secondary ml-2"
-                      onClick={() => {
-                        setClinician(ALL_CLINICIANS);
-                        setPage(1);
-                      }}
-                    >
-                      Show all clinicians
-                    </button>
-                  </p>
-                )}
+                  {shown.length === 0 && (tab === 'open' ? openCount : doneCount) > 0 && (
+                    <p className="flex flex-wrap items-center gap-1 px-5 py-6">
+                      <span>{`No ${tab} items for `}</span>
+                      <span data-file-value>{clinician}</span>
+                      <span>. </span>
+                      <button
+                        type="button"
+                        className="btn-secondary ml-2"
+                        onClick={() => {
+                          setClinician(ALL_CLINICIANS);
+                          setPage(1);
+                        }}
+                      >
+                        Show all clinicians
+                      </button>
+                    </p>
+                  )}
 
-                {tab === 'open' && shownOpen.length > 0 && (
-                  <div className="max-h-[60vh] overflow-auto">
+                  {tab === 'open' && shownOpen.length > 0 && isPhone && (
+                    <ul className="space-y-3 bg-slate-50 p-3" data-testid="worklist-list">
+                      {pageOpen.map((item, index) => (
+                        <RowCard
+                          key={item.result_id}
+                          item={item}
+                          rank={start + index + 1}
+                          onChanged={() => void refresh(true)}
+                        />
+                      ))}
+                    </ul>
+                  )}
+
+                  {tab === 'open' && shownOpen.length > 0 && !isPhone && (
                     <table
-                      className="w-full min-w-[56rem] border-collapse text-sm"
+                      className="w-full table-fixed border-collapse text-sm"
                       data-testid="worklist-list"
                     >
+                      <colgroup>
+                        <col className="w-12" />
+                        <col className="w-[15%]" />
+                        <col className="w-[22%]" />
+                        <col />
+                        <col className="w-36" />
+                        <col className="w-16" />
+                        <col className="w-[6.5rem]" />
+                        <col className="w-10" />
+                      </colgroup>
                       <thead className={THEAD}>
                         <tr>
                           <th className={TH_FIRST}>#</th>
                           <th className={TH}>Patient</th>
-                          <th className={TH}>Test</th>
-                          <th className={`${TH} hidden md:table-cell`}>Result</th>
-                          <th className={TH}>Band</th>
+                          <th className={TH}>Test and result</th>
                           <th className={TH}>Why it is here</th>
-                          <th className={`${TH} hidden lg:table-cell`}>Next step</th>
-                          <th className={`${TH} hidden md:table-cell`}>Clinician</th>
                           <th className={TH}>Overdue</th>
                           <th className={TH}>Score</th>
-                          <th className={TH_LAST}>Mark</th>
+                          <th className={TH}>Mark</th>
+                          <th className={TH}>
+                            <span className="sr-only">Open</span>
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-blue-100">
@@ -486,38 +661,35 @@ export function WorklistPage() {
                         ))}
                       </tbody>
                     </table>
-                  </div>
-                )}
+                  )}
 
-                {tab === 'done' && shownDone.length > 0 && (
-                  <div className="max-h-[60vh] overflow-auto">
-                    <table
-                      className="w-full min-w-[34rem] border-collapse text-sm"
-                      data-testid="done-list"
-                    >
-                      <thead className={THEAD}>
-                        <tr>
-                          <th className={TH_FIRST}>Patient</th>
-                          <th className={TH}>Test</th>
-                          <th className={TH}>Marked</th>
-                          <th className={TH}>When</th>
-                          <th className={TH_LAST}>
-                            <span className="sr-only">Undo</span>
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-blue-100">
-                        {pageDone.map((entry) => (
-                          <DoneRow
-                            key={entry.mark_id}
-                            entry={entry}
-                            onUndo={(id) => void undoDone(id)}
-                          />
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+                  {tab === 'done' && shownDone.length > 0 && (
+                    <div>
+                      <table className="w-full border-collapse text-sm" data-testid="done-list">
+                        <thead className={THEAD}>
+                          <tr>
+                            <th className={TH_FIRST}>Patient</th>
+                            <th className={TH}>Test</th>
+                            <th className={TH}>Marked</th>
+                            <th className={TH}>When</th>
+                            <th className={TH_LAST}>
+                              <span className="sr-only">Undo</span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-blue-100">
+                          {pageDone.map((entry) => (
+                            <DoneRow
+                              key={entry.mark_id}
+                              entry={entry}
+                              onUndo={(id) => void undoDone(id)}
+                            />
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
 
                 <Pager current={current} pageCount={pageCount} onPage={setPage} />
               </>
