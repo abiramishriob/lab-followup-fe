@@ -3,6 +3,9 @@ import { SnackbarProvider } from './Snackbar';
 
 export const FOOTER_TEXT = 'Synthetic data — not real patients';
 
+/** One centred column, so the header, page and footer share the same left edge. */
+const COLUMN = 'mx-auto w-full max-w-6xl px-4 sm:px-6';
+
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-3 py-1.5 text-sm font-medium no-underline transition-colors ${
     isActive
@@ -15,22 +18,24 @@ export function Shell() {
   return (
     <SnackbarProvider>
       <div className="flex min-h-screen flex-col">
-        <header className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-blue-600 px-4 py-3 text-white shadow">
-          <span className="text-lg font-bold tracking-tight">ResultLoop</span>
-          <nav aria-label="Main" className="flex flex-wrap gap-2">
-            <NavLink to="/load" data-testid="nav-load" className={linkClass}>
-              Load
-            </NavLink>
-            <NavLink to="/worklist" data-testid="nav-worklist" className={linkClass}>
-              Worklist
-            </NavLink>
-          </nav>
+        <header className="bg-blue-600 text-white shadow">
+          <div className={`${COLUMN} flex flex-wrap items-center gap-x-6 gap-y-2 py-3`}>
+            <span className="text-lg font-bold tracking-tight">ResultLoop</span>
+            <nav aria-label="Main" className="flex flex-wrap gap-2">
+              <NavLink to="/load" data-testid="nav-load" className={linkClass}>
+                Load
+              </NavLink>
+              <NavLink to="/worklist" data-testid="nav-worklist" className={linkClass}>
+                Worklist
+              </NavLink>
+            </nav>
+          </div>
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4">
+        <main className={`${COLUMN} flex-1 py-6`}>
           <Outlet />
         </main>
-        <footer className="border-t border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-          {FOOTER_TEXT}
+        <footer className="border-t border-blue-100 bg-blue-50 text-sm text-blue-800">
+          <div className={`${COLUMN} py-3`}>{FOOTER_TEXT}</div>
         </footer>
       </div>
     </SnackbarProvider>

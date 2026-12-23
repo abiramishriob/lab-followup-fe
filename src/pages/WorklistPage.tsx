@@ -10,6 +10,7 @@ import {
 } from '../api/client';
 import { BandChip, overdueText } from '../components/BandChip';
 import { MarkButtons } from '../components/MarkButtons';
+import { Select } from '../components/Select';
 import { NOT_SAVED_MESSAGE, useSnackbar } from '../components/Snackbar';
 import { formatWhen } from '../lib/format';
 
@@ -39,8 +40,8 @@ function Row({
       className="align-top odd:bg-white even:bg-blue-50/40 hover:bg-blue-50"
       data-testid="worklist-row"
     >
-      <td className="px-3 py-3 font-semibold text-blue-700">{rank}</td>
-      <td className="px-3 py-3" data-file-value>
+      <td className="py-3 pr-2 pl-5 font-semibold text-blue-700">{rank}</td>
+      <td className="px-2 py-3" data-file-value>
         <div className="whitespace-nowrap font-medium" data-testid="row-patient-id">
           {item.patient_id}
         </div>
@@ -48,7 +49,7 @@ function Row({
           {item.patient_name ?? ''}
         </div>
       </td>
-      <td className="px-3 py-3" data-file-value>
+      <td className="px-2 py-3" data-file-value>
         <Link to={`/worklist/${encodeURIComponent(item.result_id)}`} className="font-semibold">
           <span data-testid="row-test">{item.test_type}</span>
         </Link>
@@ -59,29 +60,29 @@ function Row({
           </div>
         )}
       </td>
-      <td className="hidden px-3 py-3 md:table-cell" data-file-value data-testid="row-value">
+      <td className="hidden px-2 py-3 md:table-cell" data-file-value data-testid="row-value">
         {valueText(item)}
       </td>
-      <td className="whitespace-nowrap px-3 py-3">
+      <td className="whitespace-nowrap px-2 py-3">
         <BandChip band={item.band} />
       </td>
-      <td className="px-3 py-3" data-file-value>
+      <td className="px-2 py-3" data-file-value>
         {item.reason}
       </td>
-      <td className="hidden px-3 py-3 font-medium text-blue-800 lg:table-cell" data-file-value>
+      <td className="hidden px-2 py-3 font-medium text-blue-800 lg:table-cell" data-file-value>
         {item.next_step}
       </td>
       <td
-        className="hidden whitespace-nowrap px-3 py-3 text-slate-600 md:table-cell"
+        className="hidden whitespace-nowrap px-2 py-3 text-slate-600 md:table-cell"
         data-file-value
       >
         {item.ordering_clinician ?? ''}
       </td>
-      <td className="whitespace-nowrap px-3 py-3 text-slate-600">
+      <td className="whitespace-nowrap px-2 py-3 text-slate-600">
         {overdueText(item.days_overdue)}
       </td>
-      <td className="whitespace-nowrap px-3 py-3 font-semibold text-blue-900">{`score ${item.score}`}</td>
-      <td className="px-3 py-3">
+      <td className="whitespace-nowrap px-2 py-3 font-semibold text-blue-900">{`score ${item.score}`}</td>
+      <td className="py-3 pr-5 pl-2">
         <MarkButtons
           resultId={item.result_id}
           patientId={item.patient_id}
@@ -93,20 +94,83 @@ function Row({
   );
 }
 
-const TH = 'whitespace-nowrap px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide';
+const TH = 'whitespace-nowrap px-2 py-2.5 text-left text-xs font-semibold uppercase tracking-wide';
+const TH_FIRST = `${TH} !pl-5`;
+const TH_LAST = `${TH} !pr-5`;
+const THEAD = 'sticky top-0 z-10 bg-blue-50 text-blue-900';
+
+function RefreshIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4"
+    >
+      <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+      <path d="M21 3v5h-5" />
+    </svg>
+  );
+}
+
+/** Placeholder rows shaped like the table, shown while the list loads. */
+function SkeletonRows() {
+  const rows: [string, string, string, string, string, string, string][] = [
+    ['w-20', 'w-28', 'w-32', 'w-16', 'w-full', 'w-20', 'w-24'],
+    ['w-16', 'w-24', 'w-24', 'w-12', 'w-5/6', 'w-24', 'w-20'],
+    ['w-20', 'w-20', 'w-28', 'w-14', 'w-full', 'w-16', 'w-24'],
+    ['w-16', 'w-28', 'w-28', 'w-12', 'w-4/5', 'w-20', 'w-20'],
+  ];
+  const fade = ['', 'opacity-80', 'opacity-60', 'opacity-40'];
+  return (
+    <div aria-hidden="true" className="overflow-hidden" data-testid="worklist-skeleton">
+      <div className="h-10 bg-blue-50" />
+      <div className="divide-y divide-blue-100">
+        {rows.map(([id, name, test, value, reason, step, mark], index) => (
+          <div
+            key={index}
+            className={`grid grid-cols-[2rem_1fr_1.3fr_.8fr_.9fr_1.6fr_1fr_.9fr] items-start gap-4 px-5 py-4 ${fade[index]}`}
+          >
+            <span className="bone w-4" />
+            <span className="space-y-2">
+              <span className={`bone ${id}`} />
+              <span className={`bone ${name}`} />
+            </span>
+            <span className="space-y-2">
+              <span className={`bone ${test}`} />
+              <span className="bone !h-2 w-24" />
+            </span>
+            <span className={`bone ${value}`} />
+            <span className="bone !h-5 w-20 !rounded-full" />
+            <span className="space-y-2">
+              <span className={`bone ${reason}`} />
+              <span className="bone w-1/2" />
+            </span>
+            <span className={`bone ${step}`} />
+            <span className={`bone !h-6 ${mark} !rounded-md`} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function DoneRow({ entry, onUndo }: { entry: DoneItem; onUndo: (markId: string) => void }) {
   return (
     <tr className="align-top odd:bg-white even:bg-blue-50/40" data-testid="done-row">
-      <td className="px-3 py-3" data-file-value>
+      <td className="py-3 pr-2 pl-5" data-file-value>
         <div className="font-medium">{entry.patient_name ?? ''}</div>
       </td>
-      <td className="px-3 py-3" data-file-value>
+      <td className="px-2 py-3" data-file-value>
         {entry.test_type ?? ''}
       </td>
-      <td className="whitespace-nowrap px-3 py-3 font-medium text-blue-800">{entry.mark}</td>
-      <td className="whitespace-nowrap px-3 py-3 text-slate-600">{formatWhen(entry.marked_at)}</td>
-      <td className="px-3 py-3 text-right">
+      <td className="whitespace-nowrap px-2 py-3 font-medium text-blue-800">{entry.mark}</td>
+      <td className="whitespace-nowrap px-2 py-3 text-slate-600">{formatWhen(entry.marked_at)}</td>
+      <td className="py-3 pr-5 pl-2 text-right">
         <button
           type="button"
           className="btn-secondary"
@@ -131,7 +195,10 @@ function Pager({
 }) {
   if (pageCount <= 1) return null;
   return (
-    <nav aria-label="Pages" className="mt-3 flex items-center justify-between gap-3">
+    <nav
+      aria-label="Pages"
+      className="flex items-center justify-between gap-3 border-t border-blue-100 px-5 py-3"
+    >
       <button
         type="button"
         className="btn-secondary disabled:opacity-50"
@@ -154,8 +221,6 @@ function Pager({
     </nav>
   );
 }
-
-const TAB = 'rounded-md px-3 py-1.5 text-sm font-semibold uppercase tracking-wide';
 
 /**
  * S1 Open and S1b Done tabs (U6, U7). Open lists every open item in the back
@@ -249,186 +314,217 @@ export function WorklistPage() {
   const nothingStored = list !== null && list.results_stored === 0 && doneCount === 0;
   const showTabs = list !== null && !nothingStored;
 
+  const clinicianOptions = [
+    { value: ALL_CLINICIANS, label: 'All clinicians' },
+    ...clinicians.map((name) => ({ value: name, label: name, fromFile: true })),
+  ];
+
   return (
     <section aria-labelledby="worklist-heading">
-      <h1 id="worklist-heading">Worklist</h1>
+      <div className="rounded-lg border border-blue-100 bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4">
+          <h1 id="worklist-heading" className="!mb-0">
+            Worklist
+          </h1>
+          {loading ? (
+            <div aria-hidden="true" className="flex items-center gap-2">
+              <span className="bone !h-4 w-16" />
+              <span className="bone !h-9 w-44 !rounded-md" />
+              <span className="bone !h-9 w-9 !rounded-md" />
+            </div>
+          ) : (
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+              {showTabs && (
+                <Select
+                  label="Clinician"
+                  value={clinician}
+                  options={clinicianOptions}
+                  testId="clinician-filter"
+                  onChange={(value) => {
+                    setClinician(value);
+                    setPage(1);
+                  }}
+                />
+              )}
+              <button
+                type="button"
+                className={
+                  error ? 'btn-secondary h-9 gap-2' : 'btn-secondary h-9 w-9 justify-center !px-0'
+                }
+                data-testid="retry"
+                onClick={() => void refresh()}
+              >
+                <RefreshIcon />
+                {error ? 'Try again' : <span className="sr-only">Refresh</span>}
+              </button>
+            </div>
+          )}
+        </div>
 
-      {loading && (
-        <>
-          <p role="status" className="text-blue-700">
+        {loading && (
+          <span role="status" className="sr-only">
             Loading…
+          </span>
+        )}
+
+        {error && (
+          <p role="alert" className="message-error mx-5 mt-3">
+            {error}
           </p>
-          {!list && (
-            <div aria-hidden="true" className="skeleton-list">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="mt-2 h-14 animate-pulse rounded-md bg-blue-100" />
-              ))}
+        )}
+
+        {loading ? (
+          <>
+            <div aria-hidden="true" className="mt-3 flex gap-6 border-b border-blue-100 px-5">
+              <span className="tab !border-blue-200">
+                Open <span className="bone !h-4 w-8 !rounded-full" />
+              </span>
+              <span className="tab">
+                Done <span className="bone !h-4 w-5 !rounded-full" />
+              </span>
             </div>
-          )}
-        </>
-      )}
+            <SkeletonRows />
+          </>
+        ) : (
+          <>
+            {nothingStored && (
+              <p className="px-5 py-6">
+                {NOTHING_LOADED_MESSAGE} <Link to="/load">Load a file</Link>
+              </p>
+            )}
 
-      {error && (
-        <p role="alert" className="message-error mb-3">
-          {error}
-        </p>
-      )}
+            {!showTabs && !nothingStored && <div className="pb-4" />}
 
-      {!loading && (
-        <button
-          type="button"
-          className="btn mb-2"
-          data-testid="retry"
-          onClick={() => void refresh()}
-        >
-          {error ? 'Try again' : 'Refresh'}
-        </button>
-      )}
+            {showTabs && (
+              <>
+                <div role="tablist" className="mt-3 flex gap-6 border-b border-blue-100 px-5">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'open'}
+                    data-testid="open-count"
+                    className="tab"
+                    onClick={() => chooseTab('open')}
+                  >
+                    Open <span className="count-pill">{openCount}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === 'done'}
+                    data-testid="done-count"
+                    className="tab"
+                    onClick={() => chooseTab('done')}
+                  >
+                    Done <span className="count-pill">{doneCount}</span>
+                  </button>
+                </div>
 
-      {nothingStored && (
-        <p>
-          {NOTHING_LOADED_MESSAGE} <Link to="/load">Load a file</Link>
-        </p>
-      )}
+                {tab === 'open' && openCount === 0 && (
+                  <p className="flex flex-wrap items-center gap-3 px-5 py-6">
+                    {NOTHING_OPEN_MESSAGE}{' '}
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => chooseTab('done')}
+                    >
+                      See Done
+                    </button>
+                  </p>
+                )}
+                {tab === 'done' && doneCount === 0 && (
+                  <p className="px-5 py-6">{NOTHING_DONE_MESSAGE}</p>
+                )}
 
-      {showTabs && (
-        <>
-          <div className="mt-4 mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div role="tablist" className="flex gap-1">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'open'}
-                data-testid="open-count"
-                className={`${TAB} ${tab === 'open' ? 'bg-blue-600 text-white' : 'text-blue-700 hover:bg-blue-50'}`}
-                onClick={() => chooseTab('open')}
-              >
-                {`Open ${openCount}`}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={tab === 'done'}
-                data-testid="done-count"
-                className={`${TAB} ${tab === 'done' ? 'bg-blue-600 text-white' : 'text-blue-700 hover:bg-blue-50'}`}
-                onClick={() => chooseTab('done')}
-              >
-                {`Done ${doneCount}`}
-              </button>
-            </div>
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              Clinician{' '}
-              <select
-                className="field"
-                value={clinician}
-                onChange={(event) => {
-                  setClinician(event.target.value);
-                  setPage(1);
-                }}
-                data-testid="clinician-filter"
-              >
-                <option value={ALL_CLINICIANS}>All clinicians</option>
-                {clinicians.map((name) => (
-                  <option key={name} value={name} data-file-value>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+                {shown.length === 0 && (tab === 'open' ? openCount : doneCount) > 0 && (
+                  <p className="flex flex-wrap items-center gap-1 px-5 py-6">
+                    <span>{`No ${tab} items for `}</span>
+                    <span data-file-value>{clinician}</span>
+                    <span>. </span>
+                    <button
+                      type="button"
+                      className="btn-secondary ml-2"
+                      onClick={() => {
+                        setClinician(ALL_CLINICIANS);
+                        setPage(1);
+                      }}
+                    >
+                      Show all clinicians
+                    </button>
+                  </p>
+                )}
 
-          {tab === 'open' && openCount === 0 && (
-            <p>
-              {NOTHING_OPEN_MESSAGE}{' '}
-              <button type="button" className="btn-secondary" onClick={() => chooseTab('done')}>
-                See Done
-              </button>
-            </p>
-          )}
-          {tab === 'done' && doneCount === 0 && <p>{NOTHING_DONE_MESSAGE}</p>}
+                {tab === 'open' && shownOpen.length > 0 && (
+                  <div className="max-h-[60vh] overflow-auto">
+                    <table
+                      className="w-full min-w-[56rem] border-collapse text-sm"
+                      data-testid="worklist-list"
+                    >
+                      <thead className={THEAD}>
+                        <tr>
+                          <th className={TH_FIRST}>#</th>
+                          <th className={TH}>Patient</th>
+                          <th className={TH}>Test</th>
+                          <th className={`${TH} hidden md:table-cell`}>Result</th>
+                          <th className={TH}>Band</th>
+                          <th className={TH}>Why it is here</th>
+                          <th className={`${TH} hidden lg:table-cell`}>Next step</th>
+                          <th className={`${TH} hidden md:table-cell`}>Clinician</th>
+                          <th className={TH}>Overdue</th>
+                          <th className={TH}>Score</th>
+                          <th className={TH_LAST}>Mark</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-blue-100">
+                        {pageOpen.map((item, index) => (
+                          <Row
+                            key={item.result_id}
+                            item={item}
+                            rank={start + index + 1}
+                            onChanged={() => void refresh(true)}
+                          />
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
-          {shown.length === 0 && (tab === 'open' ? openCount : doneCount) > 0 && (
-            <p>
-              <span>{`No ${tab} items for `}</span>
-              <span data-file-value>{clinician}</span>
-              <span>. </span>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => {
-                  setClinician(ALL_CLINICIANS);
-                  setPage(1);
-                }}
-              >
-                Show all clinicians
-              </button>
-            </p>
-          )}
+                {tab === 'done' && shownDone.length > 0 && (
+                  <div className="max-h-[60vh] overflow-auto">
+                    <table
+                      className="w-full min-w-[34rem] border-collapse text-sm"
+                      data-testid="done-list"
+                    >
+                      <thead className={THEAD}>
+                        <tr>
+                          <th className={TH_FIRST}>Patient</th>
+                          <th className={TH}>Test</th>
+                          <th className={TH}>Marked</th>
+                          <th className={TH}>When</th>
+                          <th className={TH_LAST}>
+                            <span className="sr-only">Undo</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-blue-100">
+                        {pageDone.map((entry) => (
+                          <DoneRow
+                            key={entry.mark_id}
+                            entry={entry}
+                            onUndo={(id) => void undoDone(id)}
+                          />
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
 
-          {tab === 'open' && shownOpen.length > 0 && (
-            <div className="max-h-[60vh] overflow-auto rounded-lg border border-blue-100 shadow-sm">
-              <table
-                className="w-full min-w-[56rem] border-collapse text-sm"
-                data-testid="worklist-list"
-              >
-                <thead className="sticky top-0 z-10 bg-blue-600 text-white">
-                  <tr>
-                    <th className={TH}>#</th>
-                    <th className={TH}>Patient</th>
-                    <th className={TH}>Test</th>
-                    <th className={`${TH} hidden md:table-cell`}>Result</th>
-                    <th className={TH}>Band</th>
-                    <th className={TH}>Why it is here</th>
-                    <th className={`${TH} hidden lg:table-cell`}>Next step</th>
-                    <th className={`${TH} hidden md:table-cell`}>Clinician</th>
-                    <th className={TH}>Overdue</th>
-                    <th className={TH}>Score</th>
-                    <th className={TH}>Mark</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-blue-100">
-                  {pageOpen.map((item, index) => (
-                    <Row
-                      key={item.result_id}
-                      item={item}
-                      rank={start + index + 1}
-                      onChanged={() => void refresh(true)}
-                    />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          {tab === 'done' && shownDone.length > 0 && (
-            <div className="max-h-[60vh] overflow-auto rounded-lg border border-blue-100 shadow-sm">
-              <table
-                className="w-full min-w-[34rem] border-collapse text-sm"
-                data-testid="done-list"
-              >
-                <thead className="sticky top-0 z-10 bg-blue-600 text-white">
-                  <tr>
-                    <th className={TH}>Patient</th>
-                    <th className={TH}>Test</th>
-                    <th className={TH}>Marked</th>
-                    <th className={TH}>When</th>
-                    <th className={TH}>
-                      <span className="sr-only">Undo</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-blue-100">
-                  {pageDone.map((entry) => (
-                    <DoneRow key={entry.mark_id} entry={entry} onUndo={(id) => void undoDone(id)} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-
-          <Pager current={current} pageCount={pageCount} onPage={setPage} />
-        </>
-      )}
+                <Pager current={current} pageCount={pageCount} onPage={setPage} />
+              </>
+            )}
+          </>
+        )}
+      </div>
     </section>
   );
 }
