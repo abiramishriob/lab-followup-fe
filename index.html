@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ResultLoop</title>
+    <script>
+      // Apply the saved or system theme before the first paint, so dark mode does not flash.
+      try {
+        const saved = localStorage.getItem('resultloop-theme');
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        if (dark) document.documentElement.dataset.theme = 'dark';
+      } catch {
+        /* storage blocked: stay light */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

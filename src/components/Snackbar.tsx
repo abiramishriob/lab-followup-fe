@@ -43,14 +43,14 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
         <div
           role="status"
           data-testid="snackbar"
-          className="fixed inset-x-4 bottom-4 z-20 mx-auto flex max-w-md items-center justify-between gap-4 rounded-md bg-blue-900 px-4 py-3 text-sm text-white shadow-lg"
+          className="fixed inset-x-4 bottom-4 z-20 mx-auto flex max-w-md items-center justify-between gap-4 rounded-lg bg-slate-900 px-4 py-3 text-sm text-slate-50 shadow-lg"
         >
           <span>{notice.message}</span>
           {notice.onUndo && (
             <button
               type="button"
               data-testid="snackbar-undo"
-              className="font-semibold tracking-wide text-blue-200 uppercase hover:text-white"
+              className="font-semibold tracking-wide text-blue-400 uppercase hover:text-slate-50"
               onClick={() => {
                 const undo = notice.onUndo;
                 clearTimeout(timer.current);

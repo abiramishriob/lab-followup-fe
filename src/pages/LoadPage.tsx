@@ -258,7 +258,7 @@ export function LoadPage() {
           )}
           <Link
             to="/worklist"
-            className="btn mt-4 no-underline hover:!text-white"
+            className="btn mt-4 no-underline hover:!text-on-accent"
             data-testid="go-to-worklist"
           >
             Go to worklist

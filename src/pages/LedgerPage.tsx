@@ -79,7 +79,7 @@ export function LedgerPage() {
       {ledger && ledger.entries.length > 0 && (
         <div className="overflow-auto rounded-lg border border-blue-100 shadow-sm">
           <table className="w-full min-w-[34rem] border-collapse text-sm" data-testid="ledger-list">
-            <thead className="bg-blue-600 text-white">
+            <thead className="bg-blue-600 text-on-accent">
               <tr>
                 {['When', 'Test', 'Entry', 'Source'].map((h) => (
                   <th

@@ -43,9 +43,8 @@ describe('ItemDetailPage', () => {
     const fetchMock = vi.fn(async () => jsonResponse(DETAIL));
     vi.stubGlobal('fetch', fetchMock);
     renderDetail();
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(
-      'Chest CT scan — SYN-0009 Test Patient I',
-    );
+    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Chest CT scan');
+    expect(screen.getByTestId('detail-patient')).toHaveTextContent('SYN-0009 · Test Patient I');
     expect(String((fetchMock.mock.calls as unknown as string[][])[0]?.[0])).toMatch(
       /\/results\/r-9$/,
     );
