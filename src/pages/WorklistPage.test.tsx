@@ -40,8 +40,9 @@ const ALLOWED_TEXT = new Set([
   NOTHING_LOADED_MESSAGE,
   NOTHING_OPEN_MESSAGE,
   'Load a file',
-  'Open 2',
-  'Done 0',
+  'Open',
+  'Done',
+  '0',
   'Mark',
   'No Action Needed',
   'Booked',
@@ -89,6 +90,12 @@ function stubList(...responses: (Response | Error)[]) {
   });
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
+}
+
+/** Opens the clinician dropdown and picks one option by its label. */
+function chooseClinician(label: string) {
+  fireEvent.click(screen.getByTestId('clinician-filter'));
+  fireEvent.click(screen.getByRole('option', { name: label }));
 }
 
 describe('WorklistPage', () => {
@@ -147,16 +154,54 @@ describe('WorklistPage', () => {
     renderPage();
     await screen.findByTestId('worklist-list');
     const filter = screen.getByTestId('clinician-filter');
+    expect(filter).toHaveTextContent('All clinicians');
+    fireEvent.click(filter);
     expect(
-      within(filter)
+      within(screen.getByRole('listbox'))
         .getAllByRole('option')
         .map((o) => o.textContent),
     ).toEqual(['All clinicians', 'Dr Example', 'Dr Sample']);
-    fireEvent.change(filter, { target: { value: 'Dr Sample' } });
+    fireEvent.click(screen.getByRole('option', { name: 'Dr Sample' }));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(filter).toHaveTextContent('Dr Sample');
     expect(screen.getAllByTestId('worklist-row')).toHaveLength(1);
     expect(screen.getByTestId('row-patient-id')).toHaveTextContent('SYN-0001');
-    fireEvent.change(filter, { target: { value: 'All' } });
+    chooseClinician('All clinicians');
     expect(screen.getAllByTestId('worklist-row')).toHaveLength(2);
+  });
+
+  it('works the clinician dropdown from the keyboard', async () => {
+    stubList(jsonResponse(TWO_ITEMS));
+    renderPage();
+    await screen.findByTestId('worklist-list');
+    const filter = screen.getByTestId('clinician-filter');
+    fireEvent.keyDown(filter, { key: 'ArrowDown' });
+    const list = screen.getByRole('listbox');
+    expect(filter).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(list, { key: 'ArrowDown' });
+    fireEvent.keyDown(list, { key: 'ArrowDown' });
+    fireEvent.keyDown(list, { key: 'Enter' });
+    expect(filter).toHaveTextContent('Dr Sample');
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(1);
+    fireEvent.keyDown(filter, { key: 'Enter' });
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'a' });
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(filter).toHaveTextContent('Dr Sample');
+    fireEvent.keyDown(filter, { key: ' ' });
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Home' });
+    fireEvent.keyDown(screen.getByRole('listbox'), { key: ' ' });
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(2);
+  });
+
+  it('closes the clinician dropdown on an outside click', async () => {
+    stubList(jsonResponse(TWO_ITEMS));
+    renderPage();
+    await screen.findByTestId('worklist-list');
+    fireEvent.click(screen.getByTestId('clinician-filter'));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
   it('says so when the chosen clinician has no open items and offers all clinicians', async () => {
@@ -164,7 +209,7 @@ describe('WorklistPage', () => {
     stubList(jsonResponse(TWO_ITEMS), jsonResponse(onlyExample));
     renderPage();
     await screen.findByTestId('worklist-list');
-    fireEvent.change(screen.getByTestId('clinician-filter'), { target: { value: 'Dr Sample' } });
+    chooseClinician('Dr Sample');
     fireEvent.click(screen.getByTestId('retry'));
     expect(await screen.findByText('Dr Sample')).toBeInTheDocument();
     expect(screen.getByText(/No open items for/)).toBeInTheDocument();

@@ -98,25 +98,32 @@ export function LoadPage() {
       <form
         ref={formRef}
         onSubmit={submit}
-        className="card flex max-w-xl flex-col items-start gap-3"
+        className="card flex max-w-xl flex-col items-start gap-4"
       >
-        <label htmlFor="results-file" className="font-medium text-blue-900">
-          Results file (CSV, up to 5 MB / 5,000 rows)
-        </label>
-        <input
-          id="results-file"
-          type="file"
-          className="field w-full file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-blue-700"
-          accept=".csv,text/csv"
-          data-testid="file-input"
-          disabled={loading}
-          onChange={(e) => {
-            setFile(e.target.files?.[0] ?? null);
-            setState({ kind: 'idle' });
-          }}
-        />
+        <div
+          className={`flex w-full flex-col gap-1.5 transition-opacity ${loading ? 'opacity-60' : ''}`}
+        >
+          <label htmlFor="results-file" className="font-medium text-blue-900">
+            Results file (CSV, up to 5 MB / 5,000 rows)
+          </label>
+          <input
+            id="results-file"
+            type="file"
+            className="field w-full file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-blue-700"
+            accept=".csv,text/csv"
+            data-testid="file-input"
+            disabled={loading}
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              setState({ kind: 'idle' });
+            }}
+          />
+        </div>
 
-        <fieldset className="grid gap-3 sm:grid-cols-2" disabled={loading}>
+        <fieldset
+          className={`grid w-full gap-3 transition-opacity sm:grid-cols-2 ${loading ? 'opacity-60' : ''}`}
+          disabled={loading}
+        >
           <legend className="sr-only">What to do with stored results</legend>
           {MODES.map((option) => (
             <label
@@ -145,10 +152,26 @@ export function LoadPage() {
           ))}
         </fieldset>
 
+        {loading && file && (
+          <div
+            role="status"
+            className="w-full rounded-lg border border-blue-100 bg-blue-50/60 p-3"
+            data-testid="load-progress"
+          >
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 text-sm">
+              <span className="font-medium text-blue-900">
+                Loading <span data-file-value>{file.name}</span>
+              </span>
+              <span className="text-slate-500">Checking every row</span>
+            </div>
+            <div className="progress-indeterminate" />
+          </div>
+        )}
+
         <div className="flex gap-2">
           <button
             type="button"
-            className="btn-secondary"
+            className="btn-secondary disabled:opacity-60"
             data-testid="load-cancel"
             disabled={loading}
             onClick={cancel}
@@ -157,20 +180,22 @@ export function LoadPage() {
           </button>
           <button
             type="submit"
-            className="btn"
+            className="btn aria-busy:!bg-blue-600 aria-busy:opacity-80"
             data-testid="load-submit"
+            aria-busy={loading}
             disabled={!file || !mode || loading}
           >
-            Load file
+            {loading ? (
+              <>
+                <span className="spinner mr-2" aria-hidden="true" />
+                Loading…
+              </>
+            ) : (
+              'Load file'
+            )}
           </button>
         </div>
       </form>
-
-      {loading && (
-        <p role="status" className="mt-4 text-blue-700">
-          Loading…
-        </p>
-      )}
 
       {state.kind === 'confirming' && (
         <div

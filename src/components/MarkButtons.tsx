@@ -66,7 +66,7 @@ export function MarkButtons({
 
   return (
     <div
-      className="flex min-w-[11rem] flex-wrap gap-1"
+      className="flex min-w-[9.5rem] flex-wrap gap-1.5"
       role="group"
       aria-label={`Mark ${patientId}`}
     >
@@ -74,7 +74,7 @@ export function MarkButtons({
         <button
           key={value}
           type="button"
-          className="btn-secondary justify-center !px-1.5 !py-1 text-xs leading-tight"
+          className="btn-secondary justify-center !px-2 !py-1 text-xs leading-tight"
           disabled={busy}
           data-testid={`mark-${value.toLowerCase().replace(/ /g, '-')}`}
           onClick={() => void mark(value)}
