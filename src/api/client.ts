@@ -14,6 +14,12 @@ import type { components } from './schema';
 export type LoadReport = components['schemas']['LoadReport'];
 export type WorklistItem = components['schemas']['WorklistItem'];
 export type WorklistResponse = components['schemas']['WorklistResponse'];
+export type Mark = components['schemas']['Mark'];
+export type MarkValue = components['schemas']['MarkRequest']['mark'];
+export type DoneItem = components['schemas']['DoneItem'];
+export type DoneResponse = components['schemas']['DoneResponse'];
+export type LedgerEntry = components['schemas']['LedgerEntry'];
+export type LedgerResponse = components['schemas']['LedgerResponse'];
 
 export const UNREACHABLE_MESSAGE = 'Cannot reach the server. Try again.';
 export const TIMEOUT_MESSAGE = 'The server did not answer in time. Try again.';
@@ -100,18 +106,65 @@ async function request<T>(
   }
 }
 
+export type LoadMode = 'add_on_top' | 'clear_existing';
+
 /**
- * POST /results/load with the chosen CSV file (WF1). Until U5 adds the
- * Clear existing / Add on top choice, every load replaces everything, as in U1.
+ * POST /results/load with the chosen CSV file (WF1) and the chosen mode:
+ * `add_on_top` keeps marks and ledgers, `clear_existing` replaces everything.
  */
-export function loadResults(file: File): Promise<ApiResult<LoadReport>> {
+export function loadResults(file: File, mode: LoadMode): Promise<ApiResult<LoadReport>> {
   const form = new FormData();
   form.append('file', file);
-  form.append('mode', 'clear_existing');
+  form.append('mode', mode);
   return request<LoadReport>('/results/load', { method: 'POST', body: form }, LOAD_TIMEOUT_MS);
 }
 
 /** GET /worklist (WF2). */
 export function getWorklist(): Promise<ApiResult<WorklistResponse>> {
   return request<WorklistResponse>('/worklist', { method: 'GET' }, WORKLIST_TIMEOUT_MS);
+}
+
+/** GET /results/{result_id}: one item in the same shape as a worklist row (S2). */
+export function getResult(resultId: string): Promise<ApiResult<WorklistItem>> {
+  return request<WorklistItem>(
+    `/results/${encodeURIComponent(resultId)}`,
+    { method: 'GET' },
+    WORKLIST_TIMEOUT_MS,
+  );
+}
+
+/** POST /marks: record a coordinator mark on a result (US4.1, US4.2). */
+export function postMark(resultId: string, mark: MarkValue): Promise<ApiResult<Mark>> {
+  return request<Mark>(
+    '/marks',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ result_id: resultId, mark }),
+    },
+    WORKLIST_TIMEOUT_MS,
+  );
+}
+
+/** DELETE /marks/{mark_id}: undo a coordinator mark. */
+export function undoMark(markId: string): Promise<ApiResult<{ undone: true }>> {
+  return request<{ undone: true }>(
+    `/marks/${encodeURIComponent(markId)}`,
+    { method: 'DELETE' },
+    WORKLIST_TIMEOUT_MS,
+  );
+}
+
+/** GET /done: closed items, newest mark first (S1b). */
+export function getDone(): Promise<ApiResult<DoneResponse>> {
+  return request<DoneResponse>('/done', { method: 'GET' }, WORKLIST_TIMEOUT_MS);
+}
+
+/** GET /patients/{patient_id}/ledger: marks and calls for one patient, newest first (S3). */
+export function getLedger(patientId: string): Promise<ApiResult<LedgerResponse>> {
+  return request<LedgerResponse>(
+    `/patients/${encodeURIComponent(patientId)}/ledger`,
+    { method: 'GET' },
+    WORKLIST_TIMEOUT_MS,
+  );
 }

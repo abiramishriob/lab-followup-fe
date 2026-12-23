@@ -1,8 +1,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { TIMEOUT_MESSAGE, UNREACHABLE_MESSAGE, WORKLIST_TIMEOUT_MS } from '../api/client';
+import {
+  TIMEOUT_MESSAGE,
+  UNREACHABLE_MESSAGE,
+  WORKLIST_TIMEOUT_MS,
+  type WorklistItem,
+} from '../api/client';
 import { item, jsonResponse, pendingFetch, worklist } from '../test/fakeApi';
-import { NOTHING_ABNORMAL_MESSAGE, NOTHING_LOADED_MESSAGE, WorklistPage } from './WorklistPage';
+import { NOTHING_LOADED_MESSAGE, NOTHING_OPEN_MESSAGE, WorklistPage } from './WorklistPage';
 
 const TWO_ITEMS = worklist(
   [
@@ -13,27 +18,54 @@ const TWO_ITEMS = worklist(
       test_type: 'Potassium',
       value: '6.1',
       unit: 'mmol/L',
+      score: 15,
+      days_overdue: 1,
+      lab: 'Synthetic Lab',
+      lab_range: '3.5-5.1',
+      ordering_clinician: 'Dr Example',
+      reason: 'Abnormal result, no follow-up recorded',
+      next_step: 'Ask clinician',
     }),
-    item({ result_id: 'r-1' }),
+    item({ result_id: 'r-1', score: 7, band: 'Borderline', ordering_clinician: 'Dr Sample' }),
   ],
   5,
 );
 
-/** Every fixed string the page may show (NFR5.1): the only judgement is "Abnormal". */
+/** Every fixed string the page may show (NFR5.1); file and API values carry data-file-value. */
 const ALLOWED_TEXT = new Set([
   'Worklist',
   'Loading…',
   'Refresh',
   'Try again',
   NOTHING_LOADED_MESSAGE,
-  NOTHING_ABNORMAL_MESSAGE,
+  NOTHING_OPEN_MESSAGE,
   'Load a file',
-  'Patient ID',
-  'Patient name',
-  'Test type',
-  'Value',
+  'Open 2',
+  'Done 0',
+  'Mark',
+  'No Action Needed',
+  'Booked',
+  'Contacted',
+  'No response',
+  '1',
+  '2',
+  'Clinician',
+  'All clinicians',
+  'Patient',
+  'Test',
+  'Result',
   'Band',
+  'Why it is here',
+  'Next step',
+  'Overdue',
+  'Score',
+  '#',
   'Abnormal',
+  'Borderline',
+  'not overdue',
+  '1 day overdue',
+  'score 15',
+  'score 7',
   UNREACHABLE_MESSAGE,
   TIMEOUT_MESSAGE,
 ]);
@@ -46,51 +78,105 @@ function renderPage() {
   );
 }
 
-function rowsText() {
-  return screen.getAllByTestId('worklist-row').map((row) =>
-    within(row)
-      .getAllByRole('cell')
-      .map((cell) => cell.textContent),
-  );
+/** GET /worklist answers come from the queue in order; GET /done is always empty. */
+function stubList(...responses: (Response | Error)[]) {
+  const queue = [...responses];
+  const fetchMock = vi.fn((input: RequestInfo | URL) => {
+    if (String(input).endsWith('/done')) return Promise.resolve(jsonResponse({ items: [] }));
+    const next = queue.shift();
+    if (next === undefined) return Promise.reject(new Error('no more stubbed answers'));
+    return next instanceof Error ? Promise.reject(next) : Promise.resolve(next);
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
 }
 
 describe('WorklistPage', () => {
-  it('lists the rows in the given order with all five fields', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => jsonResponse(TWO_ITEMS)),
-    );
+  it('lists the rows in the given order with rank, patient, test, value, band and score', async () => {
+    stubList(jsonResponse(TWO_ITEMS));
     renderPage();
-    await screen.findByTestId('worklist-table');
-    expect(rowsText()).toEqual([
-      ['SYN-0002', 'Test Patient B', 'Potassium', '6.1 mmol/L', 'Abnormal'],
-      ['SYN-0001', 'Test Patient A', 'Haemoglobin', '8.9 g/dL', 'Abnormal'],
-    ]);
+    await screen.findByTestId('worklist-list');
+    const rows = screen.getAllByTestId('worklist-row');
+    expect(rows).toHaveLength(2);
+    const [first, second] = rows as [HTMLElement, HTMLElement];
+    expect(within(first).getByTestId('row-patient-id')).toHaveTextContent('SYN-0002');
+    expect(within(first).getByTestId('row-test')).toHaveTextContent('Potassium');
+    expect(within(first).getByTestId('row-value')).toHaveTextContent('6.1 mmol/L');
+    expect(within(first).getByTestId('band-chip')).toHaveTextContent('Abnormal');
+    expect(within(first).getByText('score 15')).toBeInTheDocument();
+    expect(within(first).getByText('1 day overdue')).toBeInTheDocument();
+    expect(within(first).getByText('Synthetic Lab (lab range: 3.5-5.1)')).toBeInTheDocument();
+    expect(within(first).getByText('Ask clinician')).toBeInTheDocument();
+    expect(within(second).getByTestId('row-patient-id')).toHaveTextContent('SYN-0001');
+    expect(within(second).getByText('not overdue')).toBeInTheDocument();
+    expect(screen.getByTestId('open-count')).toHaveTextContent('Open 2');
+  });
+
+  it('links each row to its detail screen', async () => {
+    stubList(jsonResponse(TWO_ITEMS));
+    renderPage();
+    await screen.findByTestId('worklist-list');
+    expect(screen.getByRole('link', { name: 'Potassium' })).toHaveAttribute(
+      'href',
+      '/worklist/r-2',
+    );
+  });
+
+  it('shows a band-less item as Needs review', async () => {
+    stubList(jsonResponse(worklist([item({ band: null, value: '' })])));
+    renderPage();
+    expect(await screen.findByTestId('band-chip')).toHaveTextContent('Needs review');
+    expect(screen.getByTestId('row-value')).toHaveTextContent('—');
   });
 
   it.each([
     [0, NOTHING_LOADED_MESSAGE],
-    [5, NOTHING_ABNORMAL_MESSAGE],
+    [5, NOTHING_OPEN_MESSAGE],
   ])('says why the list is empty (results_stored %i)', async (stored, message) => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => jsonResponse(worklist([], stored))),
-    );
+    stubList(jsonResponse(worklist([], stored)));
     renderPage();
-    expect(await screen.findByText(message)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Load a file' })).toHaveAttribute('href', '/load');
-    expect(screen.queryByTestId('worklist-table')).not.toBeInTheDocument();
+    expect(await screen.findByText(message, { exact: false })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Load a file' })).toBe(
+      stored === 0 ? screen.getByRole('link', { name: 'Load a file' }) : null,
+    );
+    expect(screen.queryByTestId('worklist-list')).not.toBeInTheDocument();
+  });
+
+  it('narrows the list to one clinician and keeps the order', async () => {
+    stubList(jsonResponse(TWO_ITEMS));
+    renderPage();
+    await screen.findByTestId('worklist-list');
+    const filter = screen.getByTestId('clinician-filter');
+    expect(
+      within(filter)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['All clinicians', 'Dr Example', 'Dr Sample']);
+    fireEvent.change(filter, { target: { value: 'Dr Sample' } });
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(1);
+    expect(screen.getByTestId('row-patient-id')).toHaveTextContent('SYN-0001');
+    fireEvent.change(filter, { target: { value: 'All' } });
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(2);
+  });
+
+  it('says so when the chosen clinician has no open items and offers all clinicians', async () => {
+    const onlyExample = worklist([TWO_ITEMS.items[0] as WorklistItem], 5);
+    stubList(jsonResponse(TWO_ITEMS), jsonResponse(onlyExample));
+    renderPage();
+    await screen.findByTestId('worklist-list');
+    fireEvent.change(screen.getByTestId('clinician-filter'), { target: { value: 'Dr Sample' } });
+    fireEvent.click(screen.getByTestId('retry'));
+    expect(await screen.findByText('Dr Sample')).toBeInTheDocument();
+    expect(screen.getByText(/No open items for/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Show all clinicians' }));
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(1);
   });
 
   it('keeps the last list on screen when a refresh fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse(TWO_ITEMS))
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    vi.stubGlobal('fetch', fetchMock);
+    stubList(jsonResponse(TWO_ITEMS), new TypeError('Failed to fetch'));
     renderPage();
-    await screen.findByTestId('worklist-table');
+    await screen.findByTestId('worklist-list');
     fireEvent.click(screen.getByTestId('retry'));
     expect(await screen.findByRole('alert')).toHaveTextContent(UNREACHABLE_MESSAGE);
     expect(screen.getAllByTestId('worklist-row')).toHaveLength(2);
@@ -100,16 +186,15 @@ describe('WorklistPage', () => {
   it('renders markup in a value as literal text', async () => {
     const hostile = '<script>alert(1)</script>';
     const image = '<img src=x onerror="alert(2)">';
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () =>
-        jsonResponse(worklist([item({ patient_name: hostile, value: image, unit: null })])),
+    stubList(
+      jsonResponse(
+        worklist([item({ patient_name: hostile, value: image, unit: null, reason: image })]),
       ),
     );
     const { container } = renderPage();
-    await screen.findByTestId('worklist-table');
+    await screen.findByTestId('worklist-list');
     expect(screen.getByText(hostile)).toBeInTheDocument();
-    expect(screen.getByText(image)).toBeInTheDocument();
+    expect(screen.getAllByText(image).length).toBeGreaterThan(0);
     expect(container.querySelector('script')).toBeNull();
     expect(container.querySelector('img')).toBeNull();
   });
@@ -128,7 +213,11 @@ describe('WorklistPage', () => {
     let answer: (r: Response) => void = () => {};
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))),
+      vi.fn((input: RequestInfo | URL) =>
+        String(input).endsWith('/done')
+          ? Promise.resolve(jsonResponse({ items: [] }))
+          : new Promise<Response>((resolve) => (answer = resolve)),
+      ),
     );
     renderPage();
     expect(screen.getByRole('status')).toHaveTextContent('Loading…');
@@ -139,44 +228,56 @@ describe('WorklistPage', () => {
 
   it('shows only fixed strings from the allowed set besides file values', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce(jsonResponse(TWO_ITEMS))
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockResolvedValueOnce(jsonResponse(worklist([], 0)));
-    vi.stubGlobal('fetch', fetchMock);
+    stubList(
+      jsonResponse(TWO_ITEMS),
+      new TypeError('Failed to fetch'),
+      jsonResponse(worklist([], 0)),
+    );
     const { container } = renderPage();
     const seen = new Set<string>();
     const collect = () => {
       const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const text = node.textContent?.trim();
-        const cell = node.parentElement?.closest('td');
-        const isFileValue = cell !== null && cell?.getAttribute('data-label') !== 'Band';
+        const isFileValue = node.parentElement?.closest('[data-file-value]') != null;
         if (text && !isFileValue) seen.add(text);
       }
     };
     collect();
-    await screen.findByTestId('worklist-table');
+    await screen.findByTestId('worklist-list');
     collect();
     fireEvent.click(screen.getByTestId('retry'));
     await screen.findByRole('alert');
     collect();
     fireEvent.click(screen.getByTestId('retry'));
-    await screen.findByText(NOTHING_LOADED_MESSAGE);
+    await screen.findByText(NOTHING_LOADED_MESSAGE, { exact: false });
     collect();
     expect([...seen].filter((text) => !ALLOWED_TEXT.has(text))).toEqual([]);
     expect(seen.has('Abnormal')).toBe(true);
   });
 
   it('carries the data-testids the end-to-end check uses', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => jsonResponse(TWO_ITEMS)),
-    );
+    stubList(jsonResponse(TWO_ITEMS));
     renderPage();
-    expect(await screen.findByTestId('worklist-table')).toBeInTheDocument();
+    expect(await screen.findByTestId('worklist-list')).toBeInTheDocument();
     expect(screen.getAllByTestId('worklist-row')).toHaveLength(2);
     expect(screen.getByTestId('retry')).toBeInTheDocument();
+  });
+});
+
+describe('pagination', () => {
+  it('shows 10 rows a page with Previous and Next, ranks continuing across pages', async () => {
+    const items = Array.from({ length: 12 }, (_, i) =>
+      item({ result_id: `r${i}`, patient_id: `P${i}` }),
+    );
+    stubList(jsonResponse(worklist(items)));
+    renderPage();
+    await screen.findByTestId('worklist-list');
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(10);
+    expect(screen.getByTestId('page-status')).toHaveTextContent('Page 1 of 2');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getAllByTestId('worklist-row')).toHaveLength(2);
+    expect(screen.getAllByTestId('row-patient-id')[0]).toHaveTextContent('P10');
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 });

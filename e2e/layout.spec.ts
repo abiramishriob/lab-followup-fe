@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'skeleton-5-rows.csv');
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = `http://localhost:${process.env.E2E_BACKEND_PORT ?? 8000}`;
 const WIDTHS = [360, 768, 1280];
 
 test.beforeAll(async ({ request }) => {

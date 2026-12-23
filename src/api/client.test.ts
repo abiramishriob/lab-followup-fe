@@ -5,6 +5,7 @@ import {
   TIMEOUT_MESSAGE,
   UNREACHABLE_MESSAGE,
   WORKLIST_TIMEOUT_MS,
+  getResult,
   getWorklist,
   loadResults,
 } from './client';
@@ -15,7 +16,7 @@ describe('API client', () => {
       jsonResponse({ rows_read: 5, rows_stored: 5, rows_skipped: 0 }),
     );
     vi.stubGlobal('fetch', fetchMock);
-    const result = await loadResults(csvFile());
+    const result = await loadResults(csvFile(), 'clear_existing');
     expect(result).toEqual({ ok: true, data: { rows_read: 5, rows_stored: 5, rows_skipped: 0 } });
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/results\/load$/);
@@ -41,7 +42,7 @@ describe('API client', () => {
       'fetch',
       vi.fn(async () => jsonResponse({ message: 'The file has no patient_id column.' }, 400)),
     );
-    expect(await loadResults(csvFile())).toEqual({
+    expect(await loadResults(csvFile(), 'clear_existing')).toEqual({
       ok: false,
       message: 'The file has no patient_id column.',
       status: 400,
@@ -96,7 +97,7 @@ describe('API client', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const fetchMock = pendingFetch();
     vi.stubGlobal('fetch', fetchMock);
-    const pending = loadResults(csvFile());
+    const pending = loadResults(csvFile(), 'clear_existing');
     await vi.advanceTimersByTimeAsync(LOAD_TIMEOUT_MS - 1);
     let settled = false;
     void pending.then(() => (settled = true));
@@ -137,8 +138,29 @@ describe('API client', () => {
       jsonResponse({ message: 'The file could not be loaded. Nothing was changed.' }, 500),
     );
     vi.stubGlobal('fetch', fetchMock);
-    const result = await loadResults(csvFile());
+    const result = await loadResults(csvFile(), 'clear_existing');
     expect(result.ok).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads one item by id, encoding the id in the path', async () => {
+    const body = item({ result_id: 'a/b c' });
+    const fetchMock = vi.fn(async () => jsonResponse(body));
+    vi.stubGlobal('fetch', fetchMock);
+    expect(await getResult('a/b c')).toEqual({ ok: true, data: body });
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toMatch(/\/results\/a%2Fb%20c$/);
+  });
+
+  it('returns the server message when an item is not found', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ message: 'No result with id x.' }, 404)),
+    );
+    expect(await getResult('x')).toEqual({
+      ok: false,
+      message: 'No result with id x.',
+      status: 404,
+    });
   });
 });
