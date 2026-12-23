@@ -1,0 +1,5 @@
+patient_id,patient_name,test_type,value,unit,lab_range,lab,ordering_clinician,date_ordered,date_resulted,date_reviewed,followup_action,followup_note,urgency_note,contact_attempts,contact_outcome
+SYN-MARK-01,Mark Test A,Fasting blood glucose,150,mg/dL,70-99,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,
+SYN-MARK-02,Mark Test B,Potassium,6.1,mmol/L,3.5-5.0,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,
+SYN-MARK-03,Mark Test C,Haemoglobin,8.9,g/dL,12.0-17.0,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,
+SYN-MARK-04,Mark Test D,Fasting blood glucose,85,mg/dL,70-99,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,

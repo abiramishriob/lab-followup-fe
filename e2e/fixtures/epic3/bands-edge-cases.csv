@@ -1,0 +1,5 @@
+patient_id,patient_name,test_type,value,unit,lab_range,lab,ordering_clinician,date_ordered,date_resulted,date_reviewed,followup_action,followup_note,urgency_note,contact_attempts,contact_outcome
+SYN-BAND-01,Band Test A,Haemoglobin,10.0,g/dL,12.0-17.0,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,
+SYN-BAND-02,Band Test B,Haemoglobin,9.9,g/dL,12.0-17.0,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,
+SYN-BAND-03,Band Test C,Haemoglobin,12.0,g/dL,12.0-17.0,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,
+SYN-BAND-04,Band Test D,Creatinine,0.5,mg/dL,0.6-1.2,Lab Test,Dr Test,2026-12-20,2026-12-21,,,,,,

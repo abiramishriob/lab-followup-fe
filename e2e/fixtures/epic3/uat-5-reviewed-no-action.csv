@@ -1,0 +1,2 @@
+patient_id,patient_name,test_type,value,unit,lab_range,lab,ordering_clinician,date_ordered,date_resulted,date_reviewed,followup_action,followup_note,urgency_note,contact_attempts,contact_outcome
+SYN-UAT5-01,Test Patient H,Fasting blood glucose,145,mg/dL,70-99,Lab E,Dr Davis,2026-12-20,2026-12-21,2026-12-22,,,,,,

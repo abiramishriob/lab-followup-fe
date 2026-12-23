@@ -1,0 +1,2 @@
+patient_id,patient_name,test_type,value,unit,lab_range,lab,ordering_clinician,date_ordered,date_resulted,date_reviewed,followup_action,followup_note,urgency_note,contact_attempts,contact_outcome
+SYN-UAT4-01,Test Patient G,Chest CT scan,,,finding,,Lab D,Dr Brown,2026-12-19,,,,,,,

@@ -1,0 +1,4 @@
+patient_id,patient_name,test_type,value,unit,lab_range,lab,ordering_clinician,date_ordered,date_resulted,date_reviewed,followup_action,followup_note,urgency_note,contact_attempts,contact_outcome
+SYN-UAT1-01,Test Patient A,Potassium,6.1,mmol/L,3.5-5.0,Lab A,Dr Smith,2026-12-20,2026-12-21,,,,,,
+SYN-UAT1-02,Test Patient B,Haemoglobin,8.9,g/dL,12.0-17.0,Lab A,Dr Smith,2026-12-20,2026-12-21,,,,,,
+SYN-UAT1-03,Test Patient C,Fasting blood glucose,85,mg/dL,70-99,Lab A,Dr Smith,2026-12-20,2026-12-21,,,,,,
