@@ -36,23 +36,14 @@ The ResultLoop application has successfully passed comprehensive testing across 
 **Result**: **13 of 13 tests passing (100%)**
 
 **e2e/layout.spec.ts** - 3 tests (Responsive Design)
+
 1. ✅ No sideways scroll at 360 px
-2. ✅ No sideways scroll at 768 px  
+2. ✅ No sideways scroll at 768 px
 3. ✅ No sideways scroll at 1280 px
 
-**e2e/uat.spec.ts** - 7 tests (UAT Acceptance Scenarios)
-4. ✅ UAT-1: Normal result sits at bottom, waiting for No Action Needed
-5. ✅ UAT-2: Abnormal result with no action ranks high and says "Ask clinician"
-6. ✅ UAT-3: Borderline result ranks below comparable abnormal one
-7. ✅ UAT-4: Repeat test ordered but not taken is overdue, with step "Rebook test"
-8. ✅ UAT-5: Result reviewed with no note stays open with clinician-review step
-9. ✅ UAT-6: Two labs with different printed ranges get same band, each range shown
-10. ✅ UAT-7: Patient contacted twice with no response ranks 4 higher
+**e2e/uat.spec.ts** - 7 tests (UAT Acceptance Scenarios) 4. ✅ UAT-1: Normal result sits at bottom, waiting for No Action Needed 5. ✅ UAT-2: Abnormal result with no action ranks high and says "Ask clinician" 6. ✅ UAT-3: Borderline result ranks below comparable abnormal one 7. ✅ UAT-4: Repeat test ordered but not taken is overdue, with step "Rebook test" 8. ✅ UAT-5: Result reviewed with no note stays open with clinician-review step 9. ✅ UAT-6: Two labs with different printed ranges get same band, each range shown 10. ✅ UAT-7: Patient contacted twice with no response ranks 4 higher
 
-**e2e/verify.spec.ts** - 3 tests (Core Functionality)
-11. ✅ Loading 5-row file lists its 2 Abnormal results first, also after reload
-12. ✅ Row opens item detail with "Why this rank", and Back returns to list
-13. ✅ Marking row Contacted → moves to Done, and Undo brings it back (US4.1, FR12.2)
+**e2e/verify.spec.ts** - 3 tests (Core Functionality) 11. ✅ Loading 5-row file lists its 2 Abnormal results first, also after reload 12. ✅ Row opens item detail with "Why this rank", and Back returns to list 13. ✅ Marking row Contacted → moves to Done, and Undo brings it back (US4.1, FR12.2)
 
 #### 1b. Additional Integration Tests (13 tests)
 
@@ -61,6 +52,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 **Result**: **13 of 13 tests passing (100%)**
 
 **e2e/integration/load-and-view.spec.ts** - 6 tests (Epic 2 Load Results)
+
 1. ✅ TC-INT-2-001: Load 5-row CSV and verify 2 abnormal results (327ms)
 2. ✅ TC-INT-2-002: Data persists after browser reload (332ms)
 3. ✅ TC-INT-2-006: Clear existing shows confirmation dialog (392ms)
@@ -69,6 +61,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 6. ✅ TC-INT-2-023: Add mode combines with existing data (440ms)
 
 **e2e/integration/worklist-uat.spec.ts** - 7 tests (Epic 3 Worklist)
+
 1. ✅ TC-UAT-1: Normal result at bottom of Open tab (340ms)
 2. ✅ TC-UAT-2: Abnormal result on Open tab (306ms)
 3. ✅ TC-UAT-3: Abnormal glucose ranks higher than borderline (299ms)
@@ -78,6 +71,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 7. ✅ TC-INT-3-004: Creatinine 0.5 is Borderline (293ms)
 
 **Key Findings**:
+
 - All 7 UAT acceptance scenarios validated end-to-end ✅
 - Responsive design confirmed across 3 viewports (360px/768px/1280px) ✅
 - Core worklist functionality working correctly ✅
@@ -98,18 +92,21 @@ The ResultLoop application has successfully passed comprehensive testing across 
 #### Test Results by Module
 
 **test_api_errors.py** - 7 tests ✅
+
 - 404/405 error handling
 - 500 error handling with CORS
 - Health endpoint
 - Security headers (X-Content-Type-Options: nosniff)
 
 **test_api_item_detail.py** - 6 tests ✅
+
 - Item detail endpoint
 - 404 handling for unknown/malformed IDs
 - Security: No data leakage between records
 - Plain text response (NFR6.12)
 
 **test_api_load.py** - 13 tests ✅
+
 - Load endpoint with clear_existing mode
 - Load endpoint with add_on_top mode
 - File validation (empty, no patient_id header, >5000 rows)
@@ -118,6 +115,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Mixed load scenarios
 
 **test_api_marks.py** - 13 tests ✅
+
 - Mark endpoints (POST /marks)
 - Closing marks (Booked, Contacted, No Action Needed)
 - Non-closing mark (No response)
@@ -128,9 +126,11 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Double-tap protection (within 2 seconds)
 
 **test_api_not_built.py** - 1 test ✅
+
 - Clear endpoint returns 501 (not implemented)
 
 **test_api_worklist.py** - 9 tests ✅
+
 - GET /results endpoint
 - Empty store handling
 - Ranking by score/date/patient_id (BR15.1)
@@ -140,6 +140,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Data persistence across restarts
 
 **test_banding.py** - 27 tests ✅
+
 - Band calculation for all 10 test types
 - Numeric band edges (Haemoglobin, Glucose, HbA1c, LDL, TSH, Creatinine, ALT, Potassium)
 - Mammogram BI-RADS banding (1-2 Normal, 3 Borderline, 4-5 Abnormal)
@@ -149,17 +150,20 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Lab range validation
 
 **test_config.py** - 5 tests ✅
+
 - Configuration defaults
 - Environment variable overrides
 - Wildcard origin rejection
 - Log level validation
 
 **test_contract.py** - 3 tests ✅
+
 - OpenAPI schema validation
 - Endpoint field declarations
 - Snake_case naming convention
 
 **test_loader.py** - 19 tests ✅
+
 - CSV parsing and validation
 - Row counting (read/stored/skipped/flagged/rejected)
 - Clear existing mode
@@ -168,6 +172,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Ledger entry seeding from contact_attempts column
 
 **test_logging.py** - 11 tests ✅
+
 - JSON structured logging
 - Request ID tracking
 - Load event logging
@@ -175,12 +180,14 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Log level configuration
 
 **test_performance.py** - 6 tests ✅
+
 - 300-row load and read performance
 - 5000-row read performance
 - 5000-row load performance
 - Add-on-top worst case (every row matches)
 
 **test_repository.py** - 26 tests ✅
+
 - Database operations (replace, add, update)
 - Transaction handling and rollback
 - Open items filtering (BR12 rules)
@@ -190,6 +197,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Ledger entries table operations
 
 **test_storage_engine.py** - 10 tests ✅
+
 - SQLite pragma configuration
 - Transaction modes (BEGIN IMMEDIATE vs plain BEGIN)
 - Table and index creation
@@ -198,6 +206,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Write permission validation
 
 **test_upload_reader.py** - 8 tests ✅
+
 - Multipart file upload handling
 - Mode field extraction
 - File size validation (5MB limit)
@@ -205,6 +214,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - Temporary file cleanup
 
 **test_worklist_rules.py** - 31 tests ✅
+
 - Days overdue calculation (pending and follow-up clocks)
 - Score calculation (BR14 rules)
 - Reason and next step text (FR9 compliance)
@@ -216,6 +226,7 @@ The ResultLoop application has successfully passed comprehensive testing across 
 #### Coverage Report
 
 **Modules at 100% Coverage**:
+
 - `api/routes.py` - 73 statements ✅
 - `api/schemas.py` - 82 statements ✅
 - `errors.py` - 56 statements ✅
@@ -224,24 +235,29 @@ The ResultLoop application has successfully passed comprehensive testing across 
 - `storage/tables.py` - 12 statements ✅
 
 **Modules at 99% Coverage**:
+
 - `service/banding.py` - 93 statements, 1 missed
 - `service/loader.py` - 173 statements, 1 missed
 
 **Modules at 97% Coverage**:
+
 - `config.py` - 31 statements, 1 missed
 - `middleware.py` - 39 statements, 1 missed
 - `service/worklist_rules.py` - 117 statements, 3 missed
 
 **Modules at 92% Coverage**:
+
 - `service/upload_reader.py` - 107 statements, 9 missed
 - `storage/engine.py` - 50 statements, 4 missed
 
 **Modules at 88% Coverage**:
+
 - `main.py` - 58 statements, 7 missed (startup/shutdown handlers)
 
 **Overall**: **1055 statements, 27 missed, 97% coverage** ✅
 
 **Key Findings**:
+
 - All 195 tests passing ✅
 - Exceptional code coverage (97%) ✅
 - All API endpoints at 100% coverage ✅
@@ -253,12 +269,12 @@ The ResultLoop application has successfully passed comprehensive testing across 
 
 ## Test Coverage Summary
 
-| Layer | Tests | Passed | Failed | Coverage | Duration |
-|-------|-------|--------|--------|----------|----------|
-| **Browser E2E Tests** | 26 | 26 | 0 | 100% | 15.4s |
-| **Back-End Unit Tests** | 195 | 195 | 0 | 97% | 5.38s |
-| **TOTAL** | **221** | **221** | **0** | **100%** | **20.78s** |
-| **Back-End Load Test Profiles** | 3 | 3 | 0 | n/a | 6 min |
+| Layer                           | Tests   | Passed  | Failed | Coverage | Duration   |
+| ------------------------------- | ------- | ------- | ------ | -------- | ---------- |
+| **Browser E2E Tests**           | 26      | 26      | 0      | 100%     | 15.4s      |
+| **Back-End Unit Tests**         | 195     | 195     | 0      | 97%      | 5.38s      |
+| **TOTAL**                       | **221** | **221** | **0**  | **100%** | **20.78s** |
+| **Back-End Load Test Profiles** | 3       | 3       | 0      | n/a      | 6 min      |
 
 ---
 
@@ -269,13 +285,14 @@ The ResultLoop application has successfully passed comprehensive testing across 
 **Collection**: `postman/collections/ResultLoop API/` — generated from `openapi.json`, exercises all 8 live routes with a realistic chained flow (`/worklist` → captures a live `result_id` → `/results/{id}` and `POST /marks` → captures `mark_id` → `DELETE /marks/{id}`)
 **Result**: **3 of 3 profiles passing, 0 errors across 348,410 total requests**
 
-| Profile | VUs | Duration | Total Requests | Throughput | Avg | p90 | p95 | p99 | Max | Error Rate | Pass-If Gate |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| **Smoke** (fixed) | 2 | 1 min | 12,805 | 213.4 req/s | 2ms | 3ms | 4ms | 5ms | 18ms | 0.00% | ✅ `p95<500ms`, `error_rate<1%` |
-| **Load** (fixed) | 20 | 2 min | 145,397 | 1,211.6 req/s | 9ms | 14ms | 26ms | 101ms | 2,296ms | 0.00% | ✅ `p95<500ms`, `error_rate<1%` |
-| **Stress** (ramp-up 5→100) | 5→100 (avg 75) | 3 min | 190,208 | 1,056.7 req/s | 52ms | 89ms | 104ms | 183ms | 5,204ms | 0.00% | ℹ️ no gate — ceiling probe |
+| Profile                    | VUs            | Duration | Total Requests | Throughput    | Avg  | p90  | p95   | p99   | Max     | Error Rate | Pass-If Gate                    |
+| -------------------------- | -------------- | -------- | -------------- | ------------- | ---- | ---- | ----- | ----- | ------- | ---------- | ------------------------------- |
+| **Smoke** (fixed)          | 2              | 1 min    | 12,805         | 213.4 req/s   | 2ms  | 3ms  | 4ms   | 5ms   | 18ms    | 0.00%      | ✅ `p95<500ms`, `error_rate<1%` |
+| **Load** (fixed)           | 20             | 2 min    | 145,397        | 1,211.6 req/s | 9ms  | 14ms | 26ms  | 101ms | 2,296ms | 0.00%      | ✅ `p95<500ms`, `error_rate<1%` |
+| **Stress** (ramp-up 5→100) | 5→100 (avg 75) | 3 min    | 190,208        | 1,056.7 req/s | 52ms | 89ms | 104ms | 183ms | 5,204ms | 0.00%      | ℹ️ no gate — ceiling probe      |
 
 **Commands run**:
+
 ```bash
 # Smoke — confirm wiring before any larger run
 postman performance run "postman/collections/ResultLoop API" \
@@ -296,6 +313,7 @@ postman performance run "postman/collections/ResultLoop API" \
 ```
 
 **Key Findings**:
+
 - **Zero errors at every concurrency level tested**, up to 100 concurrent VUs — no transport errors, no failed assertions, no HTTP error codes, across all 348,410 requests combined ✅
 - Both pass-if-gated profiles (Smoke, Load) passed their latency and error-rate thresholds ✅
 - Latency degrades predictably with concurrency (p95: 4ms → 26ms → 104ms as VUs rise 2 → 20 → ~75 avg), consistent with the backend's single-writer SQLite design (`BEGIN IMMEDIATE` on the write engine, `busy_timeout=5000ms` in `storage/engine.py`) — `POST /marks` and `DELETE /marks/{id}` calls queue behind each other under concurrent write load rather than parallelizing. This is expected behavior for the current architecture, not a regression.
@@ -309,14 +327,14 @@ postman performance run "postman/collections/ResultLoop API" \
 
 ## UAT Acceptance Scenarios - Complete Validation
 
-| UAT | Scenario | Test | Status | Evidence |
-|-----|----------|------|--------|----------|
-| **UAT-1** | Normal result at bottom | e2e/uat.spec.ts | ✅ PASS | Test #4 passed |
-| **UAT-2** | Abnormal ranks high | e2e/uat.spec.ts | ✅ PASS | Test #5 passed |
-| **UAT-3** | Abnormal > Borderline | e2e/uat.spec.ts | ✅ PASS | Test #6 passed |
-| **UAT-4** | Overdue result | e2e/uat.spec.ts | ✅ PASS | Test #7 passed |
-| **UAT-5** | Reviewed, no action | e2e/uat.spec.ts | ✅ PASS | Test #8 passed |
-| **UAT-6** | Same band, different labs | e2e/uat.spec.ts | ✅ PASS | Test #9 passed |
+| UAT       | Scenario                  | Test            | Status  | Evidence        |
+| --------- | ------------------------- | --------------- | ------- | --------------- |
+| **UAT-1** | Normal result at bottom   | e2e/uat.spec.ts | ✅ PASS | Test #4 passed  |
+| **UAT-2** | Abnormal ranks high       | e2e/uat.spec.ts | ✅ PASS | Test #5 passed  |
+| **UAT-3** | Abnormal > Borderline     | e2e/uat.spec.ts | ✅ PASS | Test #6 passed  |
+| **UAT-4** | Overdue result            | e2e/uat.spec.ts | ✅ PASS | Test #7 passed  |
+| **UAT-5** | Reviewed, no action       | e2e/uat.spec.ts | ✅ PASS | Test #8 passed  |
+| **UAT-6** | Same band, different labs | e2e/uat.spec.ts | ✅ PASS | Test #9 passed  |
 | **UAT-7** | Unanswered calls +4 score | e2e/uat.spec.ts | ✅ PASS | Test #10 passed |
 
 **UAT Coverage**: **100%** (7 of 7 scenarios validated) ✅
@@ -327,61 +345,66 @@ postman performance run "postman/collections/ResultLoop API" \
 
 ### ✅ Functional Requirements
 
-| Requirement | Status | Evidence |
-|-------------|--------|----------|
-| **FR2: Load Results** | ✅ PASS | 13 backend tests + 6 integration tests + UAT tests |
-| **FR3: Worklist Display** | ✅ PASS | 9 backend tests + 13 browser tests + 7 integration tests |
-| **FR9: Fixed Wording** | ✅ PASS | test_worklist_rules.py (reason/step validation) |
-| **BR12: Open Items** | ✅ PASS | test_repository.py (6 BR12 rule tests) |
-| **BR14: Scoring** | ✅ PASS | test_worklist_rules.py (12 scoring tests) |
-| **BR15: Ranking** | ✅ PASS | test_api_worklist.py + test_worklist_rules.py + 7 integration tests |
-| **BR17: Worklist Fields** | ✅ PASS | test_worklist_rules.py (BR17.4 field tests) |
+| Requirement               | Status  | Evidence                                                            |
+| ------------------------- | ------- | ------------------------------------------------------------------- |
+| **FR2: Load Results**     | ✅ PASS | 13 backend tests + 6 integration tests + UAT tests                  |
+| **FR3: Worklist Display** | ✅ PASS | 9 backend tests + 13 browser tests + 7 integration tests            |
+| **FR9: Fixed Wording**    | ✅ PASS | test_worklist_rules.py (reason/step validation)                     |
+| **BR12: Open Items**      | ✅ PASS | test_repository.py (6 BR12 rule tests)                              |
+| **BR14: Scoring**         | ✅ PASS | test_worklist_rules.py (12 scoring tests)                           |
+| **BR15: Ranking**         | ✅ PASS | test_api_worklist.py + test_worklist_rules.py + 7 integration tests |
+| **BR17: Worklist Fields** | ✅ PASS | test_worklist_rules.py (BR17.4 field tests)                         |
 
 ### ✅ Non-Functional Requirements
 
-| Requirement | Status | Evidence |
-|-------------|--------|----------|
-| **NFR1: Responsive Design** | ✅ PASS | layout.spec.ts (360px/768px/1280px) |
-| **NFR2: Performance** | ✅ PASS | test_performance.py (300/5000-row tests) |
-| **NFR2: Load/Concurrency** | ✅ PASS | Postman load test: 0 errors, p95 ≤104ms up to 100 concurrent VUs |
-| **NFR6.12: Plain Text** | ✅ PASS | test_worklist_rules.py + test_api_item_detail.py |
+| Requirement                 | Status  | Evidence                                                         |
+| --------------------------- | ------- | ---------------------------------------------------------------- |
+| **NFR1: Responsive Design** | ✅ PASS | layout.spec.ts (360px/768px/1280px)                              |
+| **NFR2: Performance**       | ✅ PASS | test_performance.py (300/5000-row tests)                         |
+| **NFR2: Load/Concurrency**  | ✅ PASS | Postman load test: 0 errors, p95 ≤104ms up to 100 concurrent VUs |
+| **NFR6.12: Plain Text**     | ✅ PASS | test_worklist_rules.py + test_api_item_detail.py                 |
 
 ### ✅ Quality Metrics
 
-| Metric | Target | Actual | Status |
-|--------|--------|--------|--------|
-| **UAT Coverage** | 100% | 100% (7/7) | ✅ MET |
-| **Test Pass Rate** | >95% | 100% (221/221) | ✅ EXCEEDED |
-| **Code Coverage** | >90% | 97% | ✅ EXCEEDED |
-| **API Coverage** | 100% | 100% | ✅ MET |
-| **Performance** | <3s for 300 rows | Passes | ✅ MET |
+| Metric             | Target           | Actual         | Status      |
+| ------------------ | ---------------- | -------------- | ----------- |
+| **UAT Coverage**   | 100%             | 100% (7/7)     | ✅ MET      |
+| **Test Pass Rate** | >95%             | 100% (221/221) | ✅ EXCEEDED |
+| **Code Coverage**  | >90%             | 97%            | ✅ EXCEEDED |
+| **API Coverage**   | 100%             | 100%           | ✅ MET      |
+| **Performance**    | <3s for 300 rows | Passes         | ✅ MET      |
 
 ---
 
 ## Test Artifacts Generated
 
 ### 1. Test Execution Logs
+
 - **Backend**: Detailed pytest output with verbose mode
 - **Browser**: Playwright test execution log
 - **Location**: Task output files in temporary directory
 
 ### 2. Coverage Reports
+
 - **Backend HTML Report**: `lab-followup-be/htmlcov/index.html`
 - **Coverage**: 97% (1055 statements, 27 missed)
 - **Viewable**: Open in browser for detailed line-by-line coverage
 
 ### 3. Browser Test Report
+
 - **Playwright HTML Report**: Generated automatically
 - **Command to view**: `npx playwright show-report`
 - **Location**: `lab-followup-fe/playwright-report/`
 - **Note**: Only includes tests from the most recent run. To see all 26 tests, run: `npx playwright test e2e/`
 
 ### 4. Test Documentation
+
 - **Test Cases**: 455 documented test cases across 8 MD files
 - **Test Fixtures**: 13 CSV files for edge case testing
 - **Location**: `docs/testcases/`
 
 ### 5. Load Test Artifacts
+
 - **Skill**: `lab-followup-be/.claude/skills/api-load-testing/` (Postman CLI default; k6/Locust/Artillery reference scripts included)
 - **Collection**: `lab-followup-be/postman/collections/ResultLoop API/`
 - **Environment**: `lab-followup-be/postman/environments/Local.environment.yaml`
@@ -402,11 +425,13 @@ postman performance run "postman/collections/ResultLoop API" \
 **Reason**: Playwright's HTML report only shows the **most recent test run**.
 
 **Example**:
+
 - If you run `npx playwright test e2e/uat.spec.ts` → Report shows only 7 UAT tests
 - If you run `npx playwright test e2e/integration/` → Report shows only 13 integration tests
 - To see **all 26 tests**, run: `npx playwright test e2e/` (runs everything)
 
 **Solution**:
+
 ```bash
 # To see complete report with all 26 browser tests
 cd lab-followup-fe
@@ -447,6 +472,7 @@ This will generate a report showing all 26 tests (13 core + 13 integration).
 ### ✅ **APPROVED FOR PRODUCTION**
 
 **Justification**:
+
 - ✅ 100% UAT coverage (all 7 acceptance scenarios pass)
 - ✅ 100% test pass rate (221 of 221 tests)
 - ✅ 97% backend code coverage (exceptional quality)
@@ -466,28 +492,31 @@ The application has demonstrated exceptional quality across all tested layers. A
 
 **Total Duration**: 20.78 seconds
 
-| Phase | Duration | Tests | Status |
-|-------|----------|-------|--------|
-| Backend Tests | 5.38s | 195 | ✅ Complete |
-| Core Browser Tests | 9.2s | 13 | ✅ Complete |
-| Integration Browser Tests | 6.2s | 13 | ✅ Complete |
-| **TOTAL** | **20.78s** | **221** | ✅ **ALL PASS** |
+| Phase                     | Duration   | Tests   | Status          |
+| ------------------------- | ---------- | ------- | --------------- |
+| Backend Tests             | 5.38s      | 195     | ✅ Complete     |
+| Core Browser Tests        | 9.2s       | 13      | ✅ Complete     |
+| Integration Browser Tests | 6.2s       | 13      | ✅ Complete     |
+| **TOTAL**                 | **20.78s** | **221** | ✅ **ALL PASS** |
 
 ---
 
 ## Recommendations
 
 ### Immediate (Pre-Production)
+
 1. ✅ Deploy current build - all acceptance criteria met
 2. ✅ Enable monitoring for production environment
 3. ✅ Document test execution procedures
 
 ### Short-Term (Next Sprint)
+
 1. Address 3% coverage gaps (startup/shutdown, edge cases)
 2. Add performance monitoring for production loads
 3. Expand test fixtures for additional edge cases
 
 ### Long-Term (Future)
+
 1. Continue expanding integration test coverage
 2. Add more boundary value tests
 3. Implement additional security tests
@@ -503,6 +532,7 @@ The application has demonstrated exceptional quality across all tested layers. A
 ## Appendix: Test Commands
 
 ### Run All Tests
+
 ```bash
 # Backend tests with coverage
 cd lab-followup-be
@@ -520,6 +550,7 @@ npx playwright test e2e/integration/
 ```
 
 ### View Reports
+
 ```bash
 # Backend coverage report
 open lab-followup-be/htmlcov/index.html

@@ -46,12 +46,13 @@ async function loadFileAndNavigate(page: Page, filePath: string, mode: 'clear' |
 }
 
 test.describe('Epic 2: Load Results - Critical Flows', () => {
-
   // ========================================
   // US2.1: Walking Skeleton
   // ========================================
 
-  test('TC-INT-2-001: Load 5-row CSV and verify 2 abnormal results appear in worklist', async ({ page }) => {
+  test('TC-INT-2-001: Load 5-row CSV and verify 2 abnormal results appear in worklist', async ({
+    page,
+  }) => {
     await loadFileAndNavigate(page, SKELETON_FILE, 'clear');
 
     // Verify worklist displays results
@@ -116,7 +117,10 @@ test.describe('Epic 2: Load Results - Critical Flows', () => {
     await page.getByTestId('load-submit').click();
 
     // Cancel dialog - look for cancel button in the dialog
-    await page.getByRole('dialog').getByRole('button', { name: /cancel/i }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /cancel/i })
+      .click();
 
     // Verify still on load page
     await expect(page).toHaveURL(/\/load/);

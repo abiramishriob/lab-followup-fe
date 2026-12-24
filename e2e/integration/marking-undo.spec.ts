@@ -27,7 +27,6 @@ async function loadAndGoToWorklist(page: Page, filePath: string) {
 }
 
 test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
-
   // ========================================
   // US4.1: Mark an item done
   // ========================================
@@ -87,11 +86,11 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     await loadAndGoToWorklist(page, MARKING_FILE);
 
     // Mock API error
-    await page.route('**/marks', route => {
+    await page.route('**/marks', (route) => {
       route.fulfill({
         status: 500,
         contentType: 'application/json',
-        body: JSON.stringify({ message: 'Internal server error' })
+        body: JSON.stringify({ message: 'Internal server error' }),
       });
     });
 
@@ -122,14 +121,20 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     await expect(page.getByText(/marked no response/i)).toBeVisible({ timeout: 2000 });
 
     // Item should STAY on Open tab (not move to Done)
-    await expect(page.getByTestId('worklist-row').filter({ hasText: patientId || '' })).toBeVisible();
+    await expect(
+      page.getByTestId('worklist-row').filter({ hasText: patientId || '' }),
+    ).toBeVisible();
 
     // Should NOT be in Done tab
     await page.getByRole('tab', { name: /done/i }).click();
-    await expect(page.getByTestId('done-row').filter({ hasText: patientId || '' })).not.toBeVisible();
+    await expect(
+      page.getByTestId('done-row').filter({ hasText: patientId || '' }),
+    ).not.toBeVisible();
   });
 
-  test('TC-INT-4-017: No response → all patient items get +2 score (UAT-7 Part 1)', async ({ page }) => {
+  test('TC-INT-4-017: No response → all patient items get +2 score (UAT-7 Part 1)', async ({
+    page,
+  }) => {
     await loadAndGoToWorklist(page, NO_RESPONSE_FILE);
 
     // File has 2 items for same patient (glucose and potassium)
@@ -141,7 +146,10 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     await expect(rows.nth(1)).toContainText('SYN-NORESP-01');
 
     // Click No response on first item
-    await rows.nth(0).getByRole('button', { name: /no response/i }).click();
+    await rows
+      .nth(0)
+      .getByRole('button', { name: /no response/i })
+      .click();
     await expect(page.getByText(/marked no response/i)).toBeVisible({ timeout: 2000 });
 
     // Wait for worklist to update
@@ -161,12 +169,18 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     const rows = page.getByTestId('worklist-row');
 
     // First No response
-    await rows.nth(0).getByRole('button', { name: /no response/i }).click();
+    await rows
+      .nth(0)
+      .getByRole('button', { name: /no response/i })
+      .click();
     await expect(page.getByText(/marked no response/i)).toBeVisible({ timeout: 2000 });
     await page.waitForTimeout(1000);
 
     // Second No response (different test, same patient)
-    await rows.nth(1).getByRole('button', { name: /no response/i }).click();
+    await rows
+      .nth(1)
+      .getByRole('button', { name: /no response/i })
+      .click();
     await expect(page.getByText(/marked no response/i)).toBeVisible({ timeout: 2000 });
     await page.waitForTimeout(1000);
 
@@ -185,11 +199,19 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     await loadAndGoToWorklist(page, MARKING_FILE);
 
     // Mark first item
-    await page.getByTestId('worklist-row').nth(0).getByRole('button', { name: /booked/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .nth(0)
+      .getByRole('button', { name: /booked/i })
+      .click();
     await page.waitForTimeout(500);
 
     // Mark second item
-    await page.getByTestId('worklist-row').nth(0).getByRole('button', { name: /contacted/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .nth(0)
+      .getByRole('button', { name: /contacted/i })
+      .click();
     await page.waitForTimeout(500);
 
     // Go to Done tab
@@ -228,7 +250,9 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     await page.getByRole('tab', { name: /open/i }).click();
 
     // Item should be back on Open tab
-    await expect(page.getByTestId('worklist-row').filter({ hasText: patientId || '' })).toBeVisible();
+    await expect(
+      page.getByTestId('worklist-row').filter({ hasText: patientId || '' }),
+    ).toBeVisible();
   });
 
   test('TC-INT-4-030: Undo from snackbar → returns to Open', async ({ page }) => {
@@ -241,13 +265,18 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     await firstRow.getByRole('button', { name: /booked/i }).click();
 
     // Click Undo in snackbar (before it auto-dismisses)
-    await page.getByText(/marked booked.*undo/i).getByRole('button', { name: /undo/i }).click({ timeout: 2000 });
+    await page
+      .getByText(/marked booked.*undo/i)
+      .getByRole('button', { name: /undo/i })
+      .click({ timeout: 2000 });
 
     // Wait for undo
     await page.waitForTimeout(500);
 
     // Item should still be on Open tab
-    await expect(page.getByTestId('worklist-row').filter({ hasText: patientId || '' })).toBeVisible();
+    await expect(
+      page.getByTestId('worklist-row').filter({ hasText: patientId || '' }),
+    ).toBeVisible();
 
     // Should NOT be in Done tab
     await page.getByRole('tab', { name: /done/i }).click();
@@ -260,7 +289,10 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     const rows = page.getByTestId('worklist-row');
 
     // Click No response
-    await rows.nth(0).getByRole('button', { name: /no response/i }).click();
+    await rows
+      .nth(0)
+      .getByRole('button', { name: /no response/i })
+      .click();
     await page.waitForTimeout(1000);
 
     // Verify reason updated
@@ -280,7 +312,11 @@ test.describe('Epic 4: Mark and Undo - Critical Tests', () => {
     const count = await rows.count();
 
     for (let i = 0; i < count; i++) {
-      await page.getByTestId('worklist-row').first().getByRole('button', { name: /booked/i }).click();
+      await page
+        .getByTestId('worklist-row')
+        .first()
+        .getByRole('button', { name: /booked/i })
+        .click();
       await page.waitForTimeout(500);
     }
 

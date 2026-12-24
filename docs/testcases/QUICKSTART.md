@@ -54,15 +54,15 @@ e2e/
 
 ### 🎯 UAT Acceptance Tests (7 of 7) ✅
 
-| UAT | Description | Status |
-|-----|-------------|--------|
-| UAT-1 | Normal result sits at bottom | ✅ Passing |
-| UAT-2 | Abnormal result, no action, ranks high | ✅ Passing |
+| UAT   | Description                                | Status     |
+| ----- | ------------------------------------------ | ---------- |
+| UAT-1 | Normal result sits at bottom               | ✅ Passing |
+| UAT-2 | Abnormal result, no action, ranks high     | ✅ Passing |
 | UAT-3 | Borderline ranks below comparable abnormal | ✅ Passing |
-| UAT-4 | Overdue repeat test, "Rebook test" | ✅ Passing |
-| UAT-5 | Reviewed, no note, stays open | ✅ Passing |
-| UAT-6 | Two labs, different ranges, same band | ✅ Passing |
-| UAT-7 | Two unanswered calls rank +4 | ✅ Passing |
+| UAT-4 | Overdue repeat test, "Rebook test"         | ✅ Passing |
+| UAT-5 | Reviewed, no note, stays open              | ✅ Passing |
+| UAT-6 | Two labs, different ranges, same band      | ✅ Passing |
+| UAT-7 | Two unanswered calls rank +4               | ✅ Passing |
 
 **UAT Coverage**: **100% (7/7)** — see `TEST_EXECUTION_REPORT.md` → "UAT Acceptance Scenarios"
 
@@ -139,12 +139,12 @@ npx playwright test --ui
 
 ## 📊 Overall Status
 
-| Layer | Tests | Passed | Coverage | Duration |
-|-------|-------|--------|----------|----------|
-| Browser E2E (Playwright) | 26 | 26 (100%) | — | 15.4s |
-| Backend Unit (pytest) | 195 | 195 (100%) | 97% | 5.38s |
-| **Functional Total** | **221** | **221 (100%)** | — | **20.78s** |
-| Backend Load Profiles (Postman CLI) | 3 | 3 (100%) | n/a | ~6 min |
+| Layer                               | Tests   | Passed         | Coverage | Duration   |
+| ----------------------------------- | ------- | -------------- | -------- | ---------- |
+| Browser E2E (Playwright)            | 26      | 26 (100%)      | —        | 15.4s      |
+| Backend Unit (pytest)               | 195     | 195 (100%)     | 97%      | 5.38s      |
+| **Functional Total**                | **221** | **221 (100%)** | —        | **20.78s** |
+| Backend Load Profiles (Postman CLI) | 3       | 3 (100%)       | n/a      | ~6 min     |
 
 **UAT Coverage**: 100% (7/7) · **Production Verdict**: ✅ **APPROVED FOR DEPLOYMENT**
 

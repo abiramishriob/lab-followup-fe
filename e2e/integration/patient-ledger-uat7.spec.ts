@@ -26,7 +26,6 @@ async function loadAndGoToWorklist(page: Page, filePath: string) {
 }
 
 test.describe('Epic 5: Patient Ledger - Critical Tests', () => {
-
   // ========================================
   // US5.1: View patient ledger
   // ========================================
@@ -40,7 +39,9 @@ test.describe('Epic 5: Patient Ledger - Critical Tests', () => {
     await firstRow.getByRole('button', { name: /ledger/i }).click();
 
     // Ledger modal/screen should open
-    await expect(page.getByRole('dialog').or(page.getByTestId('ledger-modal'))).toBeVisible({ timeout: 2000 });
+    await expect(page.getByRole('dialog').or(page.getByTestId('ledger-modal'))).toBeVisible({
+      timeout: 2000,
+    });
 
     // Should show patient ID
     await expect(page.getByText(/SYN-UAT7-01/i)).toBeVisible();
@@ -50,7 +51,11 @@ test.describe('Epic 5: Patient Ledger - Critical Tests', () => {
     await loadAndGoToWorklist(page, FILE_ATTEMPTS_UAT7);
 
     // Open ledger
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
 
     // Should show entries
     const entries = page.getByTestId('ledger-entry');
@@ -71,7 +76,7 @@ SYN-EMPTY-01,Empty Patient,Fasting blood glucose,85,mg/dL,70-99,Lab Test,Dr Test
     const file = {
       name: 'no-attempts.csv',
       mimeType: 'text/csv',
-      buffer: Buffer.from(csvWithoutAttempts)
+      buffer: Buffer.from(csvWithoutAttempts),
     };
 
     await page.getByTestId('file-input').setInputFiles(file);
@@ -80,7 +85,11 @@ SYN-EMPTY-01,Empty Patient,Fasting blood glucose,85,mg/dL,70-99,Lab Test,Dr Test
     await page.waitForURL('**/worklist');
 
     // Open ledger
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
 
     // Should show empty state
     await expect(page.getByText(/no marks or calls recorded yet/i)).toBeVisible();
@@ -94,7 +103,11 @@ SYN-EMPTY-01,Empty Patient,Fasting blood glucose,85,mg/dL,70-99,Lab Test,Dr Test
     await loadAndGoToWorklist(page, FILE_ATTEMPTS_UAT7);
 
     // Open ledger
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
 
     // Should have 2 entries (contact_attempts=2 from CSV)
     const entries = page.getByTestId('ledger-entry');
@@ -122,7 +135,11 @@ SYN-EMPTY-01,Empty Patient,Fasting blood glucose,85,mg/dL,70-99,Lab Test,Dr Test
     await loadAndGoToWorklist(page, REACHED_ATTEMPTS);
 
     // Open ledger
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
 
     // Should have 1 entry (contact_attempts=1, outcome="reached")
     const entries = page.getByTestId('ledger-entry');
@@ -135,14 +152,20 @@ SYN-EMPTY-01,Empty Patient,Fasting blood glucose,85,mg/dL,70-99,Lab Test,Dr Test
     await page.getByRole('button', { name: /close/i }).click();
 
     // Go back to worklist - should NOT show "Patient not reached" (outcome was "reached")
-    await expect(page.getByTestId('worklist-row').first()).not.toContainText(/patient not reached/i);
+    await expect(page.getByTestId('worklist-row').first()).not.toContainText(
+      /patient not reached/i,
+    );
   });
 
   test('TC-INT-5-015: Reload same file → file attempts NOT duplicated', async ({ page }) => {
     await loadAndGoToWorklist(page, FILE_ATTEMPTS_UAT7);
 
     // Open ledger - should have 2 entries
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
     await expect(page.getByTestId('ledger-entry')).toHaveCount(2);
 
     // Close ledger
@@ -156,43 +179,64 @@ SYN-EMPTY-01,Empty Patient,Fasting blood glucose,85,mg/dL,70-99,Lab Test,Dr Test
     await page.waitForURL('**/worklist');
 
     // Open ledger again - should STILL have 2 entries (not 4)
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
     await expect(page.getByTestId('ledger-entry')).toHaveCount(2);
 
     // Score should still be +4, not +8
     await page.getByRole('button', { name: /close/i }).click();
-    await expect(page.getByTestId('worklist-row').nth(0)).toContainText(/patient not reached 2 times/i);
+    await expect(page.getByTestId('worklist-row').nth(0)).toContainText(
+      /patient not reached 2 times/i,
+    );
   });
 });
 
 test.describe('UAT-7: Unanswered Calls Increase Score (COMPLETE)', () => {
-
   // ========================================
   // UAT-7: File attempts + Coordinator marks
   // ========================================
 
-  test('TC-UAT-7: File attempts (2) + Coordinator No response (1) = 3 calls = +6 score', async ({ page }) => {
+  test('TC-UAT-7: File attempts (2) + Coordinator No response (1) = 3 calls = +6 score', async ({
+    page,
+  }) => {
     // **Part 1: File attempts (Epic 5)**
     await loadAndGoToWorklist(page, FILE_ATTEMPTS_UAT7);
 
     // Verify file attempts (2) are in ledger
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
     await expect(page.getByTestId('ledger-entry')).toHaveCount(2);
     await expect(page.getByTestId('ledger-entry').nth(0)).toContainText(/file/i);
     await page.getByRole('button', { name: /close/i }).click();
 
     // Verify reason: "Patient not reached 2 times"
-    await expect(page.getByTestId('worklist-row').nth(0)).toContainText(/patient not reached 2 times/i);
+    await expect(page.getByTestId('worklist-row').nth(0)).toContainText(
+      /patient not reached 2 times/i,
+    );
 
     // **Part 2: Coordinator marks "No response" (Epic 4)**
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /no response/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /no response/i })
+      .click();
     await expect(page.getByText(/marked no response/i)).toBeVisible({ timeout: 2000 });
     await page.waitForTimeout(1000);
 
     // **Verification: Combined result**
 
     // Open ledger - should now have 3 entries (2 file + 1 coordinator)
-    await page.getByTestId('worklist-row').first().getByRole('button', { name: /ledger/i }).click();
+    await page
+      .getByTestId('worklist-row')
+      .first()
+      .getByRole('button', { name: /ledger/i })
+      .click();
     await expect(page.getByTestId('ledger-entry')).toHaveCount(3);
 
     // 2 "File" + 1 "Coordinator"
@@ -203,8 +247,12 @@ test.describe('UAT-7: Unanswered Calls Increase Score (COMPLETE)', () => {
     await page.getByRole('button', { name: /close/i }).click();
 
     // Verify reason updated: "Patient not reached 3 times"
-    await expect(page.getByTestId('worklist-row').nth(0)).toContainText(/patient not reached 3 times/i);
-    await expect(page.getByTestId('worklist-row').nth(1)).toContainText(/patient not reached 3 times/i);
+    await expect(page.getByTestId('worklist-row').nth(0)).toContainText(
+      /patient not reached 3 times/i,
+    );
+    await expect(page.getByTestId('worklist-row').nth(1)).toContainText(
+      /patient not reached 3 times/i,
+    );
 
     // **Score should be +6** (3 calls × +2)
     // Both items for this patient should rank +6 higher than before any calls

@@ -48,7 +48,6 @@ async function expectBandChip(row: Locator, expectedBand: 'Normal' | 'Borderline
 }
 
 test.describe('Epic 3: UAT Acceptance Tests', () => {
-
   // ========================================
   // UAT-1: Normal Result at Bottom
   // ========================================
@@ -153,7 +152,6 @@ test.describe('Epic 3: UAT Acceptance Tests', () => {
 });
 
 test.describe('Epic 3: Critical Band Calculation Tests', () => {
-
   // ========================================
   // Band Edge Cases
   // ========================================
